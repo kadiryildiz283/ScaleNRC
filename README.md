@@ -6,7 +6,7 @@
 [![Tests](https://img.shields.io/badge/Rust%20Unit%20Tests-56%2F56%20Passing-brightgreen.svg)](rust_engine/)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 
-Official code, pure-Rust inference engine, pre-trained compact ONNX weights, leak-free evaluation benchmarks, and open-source benchtop metrology rig (CAD + ESP32 firmware) for:
+Official code, pure-Rust inference engine, pre-trained compact ONNX weights, leakage-aware evaluation benchmarks, and open-source benchtop metrology rig (CAD + ESP32 firmware + Level-1 telemetry CSVs) for:
 
 > **ScaleNRC: Multiplicative Residual Calibration for Real-Time Monocular 3D Speed Estimation**  
 > **Kadir Yıldız** and **Ersan Okatan**  
@@ -25,7 +25,7 @@ Monocular 3D speed estimation across heterogeneous sensing regimes—from bencht
 - **Multiplicative Velocity-Scale Calibration (`ScaleNRC`, 460.5 KB ONNX):** Maps 24 dimensionless physics invariants $\Pi_k \in \mathbb{R}^{24}$ through a 3-block Pre-LayerNorm Residual MLP to a bounded log-speed residual $v_{\mathrm{nrc}} = v_{\mathrm{raw}} \exp(s_{\max}\tanh(\tilde{s}(\Pi_k)/s_{\max}))$, enforcing strict positivity, exact zero-speed invariance ($v_{\mathrm{raw}} = 0 \Rightarrow \Delta\hat{v} = 0$), and uniform relative gradients across an **$8{,}000\times$ velocity span** (`5 mm/s` to `144 km/h`).
 - **Zero-C++-Dependency Pure-Rust Engine (`scalenrc_engine` via `tract-onnx`):** Runs `YOLO26n/s` + class-partitioned `SORT`, heteroscedastic Contact-Point Estimation (`CPE`, 303.6 KB), calibrated ground-plane vs. $\chi^2$-gated dual-depth fusion, adaptive-$R$ Kalman filtering + ZUPT, and selective uncertainty abstention natively in Rust—with **zero VLM calls and zero GPU in the real-time loop** (`0.27 ms/frame` 3D core on x86; `0.34 ms/frame` on Raspberry Pi 5 ARM64).
 - **Optional One-Shot Phase-1 Bootstrapping ($t=0$, off-loop):** Combines deterministic local VLM visual-anchor grounding (`AutoScale`), GPU-less pure-Rust perspective-field calibration (`GeoCalib`), closed-form parallel-track vanishing points (`MotionVP`), and horizon refinement (`SGPE`).
-- **Strict Zero-Peeking Evaluation (`x_val=None`):** All cross-validation splits group strictly by physical unit (video/vehicle on `VS13`, 14 independent physical passes on `ForeSpeed`, recording session on `UTFPR`, all 7 physical highway bridges / 21 synchronized views kept together on `BrnoCompSpeed`, and unseen wood background holdout on the ESP32 rail).
+- **Leakage-Aware Evaluation (`x_val=None`):** All cross-validation splits group strictly by physical unit (video/vehicle on `VS13`, 14 independent physical passes on `ForeSpeed`, recording session on `UTFPR`, all 7 physical highway bridges / 21 synchronized views kept together on `BrnoCompSpeed`, and unseen wood background holdout + zero-shot rail LODO on the ESP32 rail).
 
 ---
 
@@ -42,21 +42,27 @@ Monocular 3D speed estimation across heterogeneous sensing regimes—from bencht
 | Log-Ridge Poly-2 (24 Inv.) | 6.07 (8.07%) | 10.65 (22.08%) | 3.39 (8.24%) | 5.36 (6.41%) | 1.78 (7.96%) | 1.97% | 9.44 / 7.27 |
 | Log-GBDT (250 trees, 910.8 KB, 1,665 µs) | 1.51 (2.37%) | 1.63 (3.39%) | 1.77 (4.14%) | 1.25 (1.56%) | 1.19 (7.88%) | 3.68% | 3.33 / 3.38 |
 | Additive Physics NRC ($\Delta v$ in m/s) | 1.06 (1.75%) | 1.12 (2.33%) | 1.34 (3.29%) | 1.28 (1.60%) | 1.56 (8.99%) | 5.03% | 2.87 / 3.15 |
+| Rel-Loss Additive NRC ($\|\Delta v\|/v$, $d=128$) | 1.74 (2.67%) | 2.47 (5.11%) | 1.58 (3.73%) | 2.02 (2.53%) | 0.93 (5.82%) | 1.58% | 3.76 / 3.25 |
 | Plain Log-MLP (3-L ReLU, no LN/skip/tanh) | 1.17 (1.90%) | 1.29 (2.66%) | 1.37 (3.35%) | 1.53 (1.91%) | 1.28 (8.92%) | 0.70% | 3.11 / 2.43 |
 | **Log-Micro-ResMLP** ($d=32$, 45.3 KB) | 1.47 (2.27%) | 1.58 (3.27%) | 1.47 (3.54%) | 1.23 (1.56%) | **0.53** (**2.93%**) | 0.67% | **2.61** / 2.08 |
 | ScaleNRC (No Identity Prior, $d=128$) | 1.05 (1.73%) | **1.06** (**2.19%**) | 1.36 (3.33%) | 1.18 (1.47%) | 0.87 (7.54%) | **0.47%** | 2.69 / **2.01** |
 | ScaleNRC (Base Prior, $d=128$, 460.5 KB) | 1.03 (1.69%) | 1.20 (2.49%) | **1.33** (**3.26%**) | 1.43 (1.78%) | 0.57 (6.45%) | 0.53% | 2.75 / 2.09 |
 | **ScaleNRC (Wide Prior, $d=128$, 460.5 KB)** | **1.01** (**1.67%**) | 1.53 (3.17%) | 1.34 (3.28%) | 1.43 (1.78%) | 0.62 (6.72%) | 0.56% | 2.90 / 2.21 |
 
+*Zero-speed invariance & cross-scale transfer:* At $v_{\mathrm{raw}}=0$, `Rel-Loss Additive NRC` retains **2.4 mm/s** mean (4.2 mm/s max) phantom drift whereas `ScaleNRC` enforces exact zero output. Under **Zero-Shot Rig LODO** (trained exclusively on the 4 vehicle regimes with zero rail frames), `ScaleNRC` Base transfers across $8{,}000\times$ at **1.00 mm/s** (5.25% MAPE; Wood **0.99%**) vs. 1.72 mm/s (9.50%, Wood 4.23%) for `Rel-Loss Additive`.
+
 ### 2. BrnoCompSpeed Highway Benchmark (7 Physical Bridges / 21 Synchronized Views, Split C)
 
 | Method / Protocol | Supervision / Scope | MAE (km/h) | MedAE (km/h) | P95 AE | Recall / Prec. (%) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| Macko et al. (JRTIP 2025) — Nano INT8 | Unsup. VP + 3D-box (highway-only) | **0.71** | **0.55** | — | 84.0 / 91.6 |
-| Macko et al. (JRTIP 2025) — Small FP32 | Unsup. VP + 3D-box (highway-only) | 0.81 | 0.58 | **2.01** | 92.2 / 91.0 |
-| Sochor et al. (IEEE T-ITS 2019) | Unsup. VP + 3D-box (highway-only) | 1.10 | 0.97 | 2.22 | 83.3 / 90.7 |
+| **Auto-Calibrated / Calibration-Free Protocols** | | | | | |
+| Macko et al. (JRTIP 2025) — Nano INT8 | Auto-VP + 3D-box (highway-only) | **0.71** | **0.55** | — | 84.0 / 91.6 |
+| Macko et al. (JRTIP 2025) — Small FP32 | Auto-VP + 3D-box (highway-only) | 0.81 | 0.58 | **2.01** | 92.2 / 91.0 |
+| Sochor et al. (IEEE T-ITS 2019) | Auto-VP + 3D-box (highway-only) | 1.10 | 0.97 | 2.22 | 83.3 / 90.7 |
 | Su et al. (2026) — Keypoint Flow | Calib.-Free ($K=0$) | 9.7% / 7.6% rel. | — | — | — |
-| **Ours — Wide-Prior LODO Zero-Shot (All 7 / Split C)** | **0 Brno labels** | **1.07 / 1.11** | **0.90 / 0.95** | **2.57 / 2.60** | **97.6** / 89.0 |
+| Ours — Calib.-Free Unsup. (Split C, $K=0$) | $K=0$ (0 labels) | 11.20 | 7.16 | 31.70 | — |
+| **Calibrated Ground-Plane Protocols (Zero Neural CPE)** | | | | | |
+| **Ours — Wide-Prior LODO Zero-Label (All 7 / Split C)** | **0 Brno labels** | **1.07 / 1.11** | **0.90 / 0.95** | **2.57 / 2.60** | **97.6** / 89.0 |
 | Ours — Official Split C (`s0–3 → s4–6`) | 4 → 3 unseen bridges | 1.81 | 1.46 | 4.82 | **97.6** / 89.0 |
 | **Ours — Strict 7-Loc LOLO (All 7 / Split C)** | Unseen bridges (0 CPE) | **1.07 / 0.93** | **0.86 / 0.71** | **2.82 / 2.47** | **97.6** / 89.0 |
 | **Ours — 7-Loc LOLO at 92.2% / 84.0% Recall Parity** | Unseen bridges (selective) | **0.89 / 0.90** | **0.68 / 0.68** | — | 92.2 / 84.0 |
@@ -69,9 +75,9 @@ Monocular 3D speed estimation across heterogeneous sensing regimes—from bencht
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **ORT ARM64 (Raspberry Pi 5, 4× Cortex-A76)** | **YOLO26n** | **5.33** | 188.2 / 221.7 / 280.1 | 100.0 | **0.14** | **5.65** (live PMIC) |
 | ORT ARM64 (Raspberry Pi 5, 4× Cortex-A76) | YOLO26s | 1.91 | 522.8 / 569.4 / 606.8 | 100.0 | 0.23 | **6.31** (live PMIC) |
-| Pure Rust (`tract-onnx`, Ryzen AI 9 HX 370 4T) | YOLO26n | 16.8 | 52.9 / 79.7 / — | 100.0 | 1.92 | 28–54 (TDP) |
-| **Pure Rust (`tract-onnx`, Ryzen AI 9 HX 370 24T)** | **YOLO26n** | **35.1** | **28.2 / 30.1 / —** | **0.0** | 2.54 | 28–54 (TDP) |
-| ORT CPU (Ryzen AI 9 HX 370 4T / 24T) | YOLO26n | 28.3 / 33.1 | 34.9 / 38.7 — 29.1 / 35.3 | 100.0 / 15.0 | 0.34 | 28–54 (TDP) |
+| Pure Rust (`tract-onnx`, Ryzen AI 9 HX 370 4T) | YOLO26n | 16.8 | 52.9 / 79.7 / — | 100.0 | 1.92 | 15.3 (live PPT) |
+| **Pure Rust (`tract-onnx`, Ryzen AI 9 HX 370 24T)** | **YOLO26n** | **35.1** | **28.2 / 30.1 / —** | **0.0** | 2.54 | **15.0** (live PPT) |
+| ORT CPU (Ryzen AI 9 HX 370 4T / 24T) | YOLO26n | 28.3 / 33.1 | 34.9 / 38.7 — 29.1 / 35.3 | 100.0 / 15.0 | 0.34 | 15.1 / 15.0 (live PPT) |
 | **ORT CUDA (NVIDIA RTX 5090, FP32)** | **YOLO26s / n** | **118.7 / 116.7** | **8.1 / 11.0 / 12.4** | **0.0** | 1.62 / 1.75 | 122 / 131 (live) |
 
 *Downstream 3D kinematics + ScaleNRC core executes in **0.27 ms/frame** on x86 (ScaleNRC = 14.0 µs; Dual-Depth+Kalman = 0.30 µs) and **0.34 ms/frame** on a single Raspberry Pi 5 Cortex-A76 core (ScaleNRC = 192.1 µs).*
@@ -86,9 +92,9 @@ ScaleNRC/
 │   ├── Cargo.toml            # Crate `scalenrc_engine` (56/56 unit tests passing)
 │   ├── src/                  # Core modules: tracker/nrc, cpe, geometry/{autoscale,geocalib,sgpe}, pipeline, bins
 │   └── models/active/        # Compact pre-trained ONNX models (< 0.9 MB total: ScaleNRC, Micro, CPE, SGPE)
-├── training/                 # PyTorch ScaleNRC & CPE training + zero-peeking 7-loc CV & extra arena baselines
+├── training/                 # PyTorch ScaleNRC & CPE training + leakage-aware 7-loc CV, Rel-Loss Additive & Rig LODO
 ├── benchmarks/               # Metric-depth, x86/CUDA, Raspberry Pi 5 ARM64, VLM stress-test & figure/macro scripts
-├── hardware_rig/             # Level-1 benchtop metrology linear rail (5–70 mm/s): FreeCAD STEP/STL/3MF + ESP32 firmware
+├── hardware_rig/             # Level-1 benchtop rail (5–70 mm/s): FreeCAD STEP/STL/3MF, ESP32 firmware & 30 pass CSVs
 ├── paper/                    # Manuscript PDF (12p), Online Resource 1 (ESM_1.pdf), vector figures & fold_manifest.json
 ├── CITATION.cff              # Machine-readable academic citation metadata
 └── LICENSE                   # AGPL-3.0-or-later
@@ -110,7 +116,7 @@ cargo build --release     # Builds CLI binaries: scalenrc_engine, batch_runner, 
 
 > **Note on Vision Backbones:** All compact core models (`nrc_universal_v6.onnx`, `nrc_micro_v6.onnx`, `cpe_v2.onnx`, `sgpe_v1/v2.onnx`) are included directly in `rust_engine/models/active/`. See [`rust_engine/models/MANIFEST.md`](rust_engine/models/MANIFEST.md) to export `yolo26n.onnx` / `yolo26s.onnx` and optional `geocalib_fields.onnx` into `rust_engine/models/active/vision/`.
 
-### 2. Reproduce Zero-Peeking Training & Paper Benchmarks
+### 2. Reproduce Leakage-Aware Training & Paper Benchmarks
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -126,14 +132,19 @@ OMP_NUM_THREADS=4 python training/run_extra_arena_baselines.py \
   --data-dir <PATH_TO_PROCESSED_DATA> \
   --out-json results/extra_arena_baselines.json
 
-# 3. Raspberry Pi 5 ARM64 + live PMIC power benchmark (run directly on RPi 5)
+# 3. Relative-Loss Additive NRC, zero-speed drift probe, Zero-Shot Rig LODO & unified UTFPR OOF
+python training/run_final_audit_exps.py \
+  --data-dir <PATH_TO_PROCESSED_DATA> \
+  --out-json results/final_audit_exps.json
+
+# 4. Raspberry Pi 5 ARM64 + live PMIC power benchmark (run directly on RPi 5)
 python benchmarks/run_rpi5_arm64_bench.py \
   --models-dir rust_engine/models/active \
   --video <1080P_MP4_CLIP> \
   --out-json results/rt_bench_rpi5_arm64.json
 ```
 
-Exact zero-peeking 5-fold and 7-location fold assignments are published in [`paper/metrics/fold_manifest.json`](paper/metrics/fold_manifest.json).
+Exact leakage-aware 5-fold and 7-location fold assignments are published in [`paper/metrics/fold_manifest.json`](paper/metrics/fold_manifest.json).
 
 ---
 
@@ -145,7 +156,7 @@ Raw third-party video archives are **not** redistributed in this repository; ple
 - **ForeSpeed (Residential CCTV, 14 physical passes across 5 camera families):** Iuliani et al., *J. Imaging* 2026 ([DOI: 10.3390/jimaging12100488](https://doi.org/10.3390/jimaging12100488))
 - **UTFPR / Luvizon (3-lane urban, cars + motorcycles):** Luvizon et al., *IEEE T-ITS* 2017 ([DOI: 10.1109/TITS.2016.2606369](https://doi.org/10.1109/TITS.2016.2606369))
 - **BrnoCompSpeed (7 physical bridges / 21 views, 21,039 radar-verified vehicles):** Sochor et al., *IEEE T-ITS* 2019 ([DOI: 10.1109/TITS.2018.2825609](https://doi.org/10.1109/TITS.2018.2825609))
-- **Level-1 ESP32 Benchtop Rail (`5–70 mm/s`):** Full FreeCAD STEP/STL/3MF parts and ESP32 PlatformIO firmware are included in [`hardware_rig/`](hardware_rig/).
+- **Level-1 ESP32 Benchtop Rail (`5–70 mm/s`):** Full FreeCAD STEP/STL/3MF parts, ESP32 PlatformIO firmware, and processed telemetry CSVs for all 30 validation passes are included in [`hardware_rig/`](hardware_rig/) (`hardware_rig/data/`).
 
 ---
 

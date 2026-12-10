@@ -1,6 +1,6 @@
 # Level-1 Benchtop Metrology Linear Rail (5–70 mm/s)
 
-This directory contains the open-source mechanical CAD files (`cad/`) and ESP32 stepper firmware (`firmware/`) for the Level-1 benchtop validation rig described in the manuscript.
+This directory contains the open-source mechanical CAD files (`cad/`), ESP32 stepper firmware (`firmware/`), and processed optical telemetry CSVs (`data/`) for the Level-1 benchtop validation rig described in the manuscript.
 
 ## Mechanical Parts (`cad/`)
 
@@ -36,11 +36,18 @@ All parts were parametrically modeled in FreeCAD with `+0.2 mm` 3D-printing clea
 ## ESP32 Firmware (`firmware/`)
 
 Built with PlatformIO (`Arduino` framework + `AccelStepper` driving a `TMC2208` microstepping driver at `400 steps/mm`):
-- Validated linear operating band: **5.0–70.0 mm/s** (`0.22%` stroke repeatability across `20–70 mm/s`).
-- Documented hardware timer ceiling: above `80 mm/s`, open-loop `AccelStepper` tick rates saturate at `73.26 ± 0.14 mm/s` (explicitly excluded from linearity evaluation and documented in Fig. 3a of the manuscript).
+- Validated linear operating band: **5.0–70.0 mm/s** (`452.4 ± 0.13 mm`, `0.028%` relative SD stroke repeatability across `20–70 mm/s`).
+- Documented hardware timer ceiling: above `80 mm/s`, open-loop `AccelStepper` tick rates saturate at `73.26 ± 0.62 mm/s` (explicitly excluded from linearity evaluation and documented in Fig. 3a of the manuscript).
 
 ```bash
 cd firmware
 pio run -t upload
 pio device monitor -b 115200
 ```
+
+## Processed Level-1 Telemetry Data (`data/`)
+
+To support direct reproducibility of Level-1 benchtop metrology without redistributing raw multi-gigabyte video captures, `data/` provides:
+- `data/passes/black_bg/` (19 passes covering `5–120 mm/s`, including the `80–120 mm/s` stepper saturation audit)
+- `data/passes/wood_bg/` (11 held-out natural wood background passes across `5–70 mm/s`)
+- `data/rig_audit_summary.json` (CAD-plateau, stroke-repeatability, and saturation summary metrics)

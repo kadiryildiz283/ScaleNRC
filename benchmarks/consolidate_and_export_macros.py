@@ -349,6 +349,7 @@ def write_latex_macros(fm: dict[str, Any], out_tex: Path) -> None:
         ("ridge_poly2", "arRidge"),
         ("log_gbdt", "arGbdt"),
         ("additive_nrc", "arAdd"),
+        ("rel_loss_additive_nrc", "arRelAdd"),
         ("plain_log_mlp", "arPlainMlp"),
         ("micro_resmlp_17kb", "arMicro"),
         ("univ_nrc_no_prior", "arNoPrior"),
@@ -778,6 +779,7 @@ def write_revision_macros(exp_dir: Path, out_tex: Path) -> None:
             ("ridge_poly2", "arRidge"),
             ("log_gbdt", "arGbdt"),
             ("additive_nrc", "arAdd"),
+            ("rel_loss_additive_nrc", "arRelAdd"),
             ("plain_log_mlp", "arPlainMlp"),
             ("micro_resmlp_17kb", "arMicro"),
             ("univ_nrc_no_prior", "arNoPrior"),
@@ -1183,6 +1185,57 @@ def write_revision_macros(exp_dir: Path, out_tex: Path) -> None:
             add("rpiGeoRssGb", float(gc_r.get("peak_rss_mb", 0.0)) / 1024.0, ".2f")
             add("rpiGeoPowerW", gc_r.get("pmic_power_mean_w"), ".2f")
 
+    # 10. Live AMD Ryzen AI 9 HX 370 APU PPT hardware power (replaces nominal TDP!)
+    ppt_p = exp_dir / "rt_bench_ryzen_ppt_power.json"
+    if ppt_p.exists():
+        pp = json.loads(ppt_p.read_text(encoding="utf-8"))
+        add("ryzenIdleW", pp.get("idle_w", {}).get("mean_w"), ".1f")
+        add("ryzenRustSFourW", pp.get("rust_yolo26s_4t", {}).get("mean_w"), ".1f")
+        add("ryzenRustSFullW", pp.get("rust_yolo26s_24t", {}).get("mean_w"), ".1f")
+        add("ryzenRustNFourW", pp.get("rust_yolo26n_4t", {}).get("mean_w"), ".1f")
+        add("ryzenRustNFullW", pp.get("rust_yolo26n_24t", {}).get("mean_w"), ".1f")
+        add("ryzenOrtNFourW", pp.get("ort_yolo26n_4t", {}).get("mean_w"), ".1f")
+        add("ryzenOrtNFullW", pp.get("ort_yolo26n_24t", {}).get("mean_w"), ".1f")
+
+    # 11. Final Audit Experiments: Relative-Loss Additive, Zero-Shot Rig LODO, Unified UTFPR OOF
+    fa_p = exp_dir / "final_audit_exps.json"
+    if fa_p.exists():
+        fa = json.loads(fa_p.read_text(encoding="utf-8"))
+        zp_ra = fa.get("rel_loss_additive_nrc", {}).get("raw", {}).get("zero_speed_probe", {})
+        if zp_ra:
+            add("arRelAddZeroDriftMm", zp_ra.get("mean_abs_dv_mm_s"), ".1f")
+            add("arRelAddZeroDriftMaxMm", zp_ra.get("max_abs_dv_mm_s"), ".1f")
+        rl = fa.get("rig_lodo_zero_shot", {})
+        for k, pfx in [
+            ("scale_nrc_wide_prior", "rigLodoWide"),
+            ("scale_nrc_base_prior", "rigLodoBase"),
+            ("rel_loss_additive_wide", "rigLodoAdd"),
+        ]:
+            if k in rl:
+                cb = rl[k].get("rig_combined", {})
+                wd = rl[k].get("rig_wood", {})
+                add(f"{pfx}RawMae", cb.get("raw_mae"), ".2f")
+                add(f"{pfx}RawMape", cb.get("raw_mape_pct"), ".2f")
+                add(f"{pfx}Mae", cb.get("nrc_mae"), ".2f")
+                add(f"{pfx}Mape", cb.get("nrc_mape_pct"), ".2f")
+                add(f"{pfx}WoodMape", wd.get("nrc_mape_pct"), ".2f")
+        utw = fa.get("utfpr_wide_joint_oof", {})
+        if utw:
+            eff = utw.get("effect", {})
+            ev = utw.get("eval", {})
+            add("utWideRawMae", eff.get("raw_mae"), ".2f")
+            add("utWideMae", eff.get("nrc_mae"), ".2f")
+            add("utWideRedPct", eff.get("mae_reduction_pct"), ".1f")
+            add("utWideDz", eff.get("cohens_dz"), ".2f")
+            add("utWideR", eff.get("rank_biserial_r"), ".2f")
+            add("utWideImprovedPct", eff.get("pct_tracks_improved"), ".1f")
+            if eff.get("wilcoxon_p") is not None:
+                add("utWidePval", fmt_pval(eff["wilcoxon_p"]))
+            ci = ev.get("nrc_ci95", {}).get("mae_ci95", [None, None])
+            if ci and ci[0] is not None:
+                add("utWideCiLo", ci[0], ".2f")
+                add("utWideCiHi", ci[1], ".2f")
+
     out_tex.parent.mkdir(parents=True, exist_ok=True)
     out_tex.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"[Saved] JRTIP revision macros: {out_tex} ({len(lines) - 1} macros)")
@@ -1352,6 +1405,40 @@ def main() -> None:
                             "geomean_5regime_mape_pct": s["geomean_5regime_mape_pct"],
                             "geomean_6col_with_wood_mape_pct": s["geomean_6col_with_wood_mape_pct"],
                         }
+            # Merge Relative-Loss Additive NRC from final_audit_exps.json if present
+            fa_p = exp_dir / "final_audit_exps.json"
+            if fa_p.exists():
+                fa_d = json.loads(fa_p.read_text(encoding="utf-8"))
+                ra_blk = fa_d.get("rel_loss_additive_nrc", {})
+                if "summary" in ra_blk:
+                    s = ra_blk["summary"]
+                    vs_rmse = (
+                        ra_blk.get("raw", {})
+                        .get("oof_5fold", {})
+                        .get("vs13", {})
+                        .get("nrc_rmse", 0.0)
+                    )
+                    arena_v3["rel_loss_additive_nrc"] = {
+                        "vs13_mae": s["vs13_mae"],
+                        "vs13_median": s["vs13_med"],
+                        "vs13_rmse": vs_rmse,
+                        "vs13_mape_pct": s["vs13_mape_pct"],
+                        "vs13_ci95": s.get("vs13_ci95"),
+                        "forespeed_mae": s["forespeed_mae"],
+                        "forespeed_mape_pct": s["forespeed_mape_pct"],
+                        "utfpr_mae": s["utfpr_mae"],
+                        "utfpr_mape_pct": s["utfpr_mape_pct"],
+                        "brno_mae": s["brno_mae"],
+                        "brno_med": s["brno_med"],
+                        "brno_mape_pct": s["brno_mape_pct"],
+                        "brno_ci95": s.get("brno_ci95"),
+                        "rig_mae_mm_s": s["rig_mae"],
+                        "rig_mape_pct": s["rig_mape_pct"],
+                        "rig_wood_mae_mm_s": s["wood_mae"],
+                        "rig_wood_mape_pct": s["wood_mape_pct"],
+                        "geomean_5regime_mape_pct": s["geomean_5regime_mape_pct"],
+                        "geomean_6col_with_wood_mape_pct": s["geomean_6col_with_wood_mape_pct"],
+                    }
             fm["model_arena"] = arena_v3
         fp = es.get("forespeed_protocols", {})
         oof_f = suite.get("oof_5fold", {}).get("forespeed", {})

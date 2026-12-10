@@ -1,0 +1,576 @@
+{
+  "experiments": {
+    "01_kirpilmis_siyah": {
+      "frame_size": [
+        2160,
+        646
+      ],
+      "fps": 30.0,
+      "total_frames": 7008,
+      "calibration": {
+        "rod_spacing_px": 157.71,
+        "rail_angle_deg": 1.761,
+        "f_px": 1556.81,
+        "z_rod_mm": 691.0,
+        "z_plane_mm": 662.0,
+        "scale_px_per_mm": 2.3517,
+        "source": "cad_auto_rail"
+      },
+      "n_clean_labeled": 6,
+      "n_saturated": 12,
+      "clean_mae_mm_s": 0.269,
+      "clean_rmse_mm_s": 0.3693,
+      "clean_mape_pct": 0.5932,
+      "clean_passes": [
+        {
+          "label": "01_gidis_1",
+          "direction": "gidis",
+          "distance_mm": 452.49,
+          "duration_sec": 24.23,
+          "plateau_speed_mm_s": 19.934,
+          "expected_speed_mm_s": 20.0,
+          "error_pct": -0.329
+        },
+        {
+          "label": "02_gelis_1",
+          "direction": "gelis",
+          "distance_mm": 452.54,
+          "duration_sec": 16.7,
+          "plateau_speed_mm_s": 30.194,
+          "expected_speed_mm_s": 30.0,
+          "error_pct": 0.647
+        },
+        {
+          "label": "03_gidis_2",
+          "direction": "gidis",
+          "distance_mm": 452.42,
+          "duration_sec": 13.03,
+          "plateau_speed_mm_s": 40.143,
+          "expected_speed_mm_s": 40.0,
+          "error_pct": 0.358
+        },
+        {
+          "label": "04_gelis_2",
+          "direction": "gelis",
+          "distance_mm": 452.37,
+          "duration_sec": 10.97,
+          "plateau_speed_mm_s": 49.184,
+          "expected_speed_mm_s": 50.0,
+          "error_pct": -1.632
+        },
+        {
+          "label": "05_gidis_3",
+          "direction": "gidis",
+          "distance_mm": 452.48,
+          "duration_sec": 9.4,
+          "plateau_speed_mm_s": 60.12,
+          "expected_speed_mm_s": 60.0,
+          "error_pct": 0.2
+        },
+        {
+          "label": "06_gelis_3",
+          "direction": "gelis",
+          "distance_mm": 452.19,
+          "duration_sec": 8.33,
+          "plateau_speed_mm_s": 69.725,
+          "expected_speed_mm_s": 70.0,
+          "error_pct": -0.393
+        }
+      ],
+      "saturated_passes": [
+        {
+          "label": "07_gidis_4",
+          "direction": "gidis",
+          "distance_mm": 452.49,
+          "duration_sec": 7.9,
+          "plateau_speed_mm_s": 73.372,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -8.285
+        },
+        {
+          "label": "08_gelis_4",
+          "direction": "gelis",
+          "distance_mm": 452.42,
+          "duration_sec": 7.87,
+          "plateau_speed_mm_s": 73.688,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -7.891
+        },
+        {
+          "label": "09_gidis_5",
+          "direction": "gidis",
+          "distance_mm": 451.94,
+          "duration_sec": 7.9,
+          "plateau_speed_mm_s": 73.254,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -8.433
+        },
+        {
+          "label": "10_gelis_5",
+          "direction": "gelis",
+          "distance_mm": 451.99,
+          "duration_sec": 7.87,
+          "plateau_speed_mm_s": 73.62,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -7.974
+        },
+        {
+          "label": "11_gidis_6",
+          "direction": "gidis",
+          "distance_mm": 452.34,
+          "duration_sec": 7.9,
+          "plateau_speed_mm_s": 73.33,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -8.337
+        },
+        {
+          "label": "12_gelis_6",
+          "direction": "gelis",
+          "distance_mm": 452.25,
+          "duration_sec": 7.87,
+          "plateau_speed_mm_s": 73.636,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -7.955
+        },
+        {
+          "label": "13_gidis_7",
+          "direction": "gidis",
+          "distance_mm": 452.25,
+          "duration_sec": 7.9,
+          "plateau_speed_mm_s": 73.327,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -8.341
+        },
+        {
+          "label": "14_gelis_7",
+          "direction": "gelis",
+          "distance_mm": 288.94,
+          "duration_sec": 4.9,
+          "plateau_speed_mm_s": 73.396,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -8.254
+        },
+        {
+          "label": "15_gidis_8",
+          "direction": "gidis",
+          "distance_mm": 257.24,
+          "duration_sec": 4.47,
+          "plateau_speed_mm_s": 73.043,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -8.697
+        },
+        {
+          "label": "16_gelis_8",
+          "direction": "gelis",
+          "distance_mm": 434.91,
+          "duration_sec": 7.17,
+          "plateau_speed_mm_s": 73.658,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -7.927
+        },
+        {
+          "label": "17_gidis_9",
+          "direction": "gidis",
+          "distance_mm": 284.72,
+          "duration_sec": 4.87,
+          "plateau_speed_mm_s": 73.555,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -8.056
+        },
+        {
+          "label": "18_gidis_10",
+          "direction": "gidis",
+          "distance_mm": 212.64,
+          "duration_sec": 3.9,
+          "plateau_speed_mm_s": 71.285,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -10.894
+        }
+      ]
+    },
+    "02_kirpilmis_crop": {
+      "frame_size": [
+        2160,
+        646
+      ],
+      "fps": 29.99571917808219,
+      "total_frames": 7007,
+      "calibration": {
+        "rod_spacing_px": 159.79,
+        "rail_angle_deg": 1.897,
+        "f_px": 1556.81,
+        "z_rod_mm": 682.0,
+        "z_plane_mm": 653.0,
+        "scale_px_per_mm": 2.384,
+        "source": "cad_auto_rail"
+      },
+      "n_clean_labeled": 6,
+      "n_saturated": 12,
+      "clean_mae_mm_s": 0.7182,
+      "clean_rmse_mm_s": 0.8713,
+      "clean_mape_pct": 1.5109,
+      "clean_passes": [
+        {
+          "label": "01_gidis_1",
+          "direction": "gidis",
+          "distance_mm": 446.29,
+          "duration_sec": 24.27,
+          "plateau_speed_mm_s": 19.649,
+          "expected_speed_mm_s": 20.0,
+          "error_pct": -1.755
+        },
+        {
+          "label": "02_gelis_1",
+          "direction": "gelis",
+          "distance_mm": 446.24,
+          "duration_sec": 16.7,
+          "plateau_speed_mm_s": 29.836,
+          "expected_speed_mm_s": 30.0,
+          "error_pct": -0.547
+        },
+        {
+          "label": "03_gidis_2",
+          "direction": "gidis",
+          "distance_mm": 445.95,
+          "duration_sec": 13.0,
+          "plateau_speed_mm_s": 39.687,
+          "expected_speed_mm_s": 40.0,
+          "error_pct": -0.784
+        },
+        {
+          "label": "04_gelis_2",
+          "direction": "gelis",
+          "distance_mm": 445.9,
+          "duration_sec": 10.93,
+          "plateau_speed_mm_s": 48.548,
+          "expected_speed_mm_s": 50.0,
+          "error_pct": -2.903
+        },
+        {
+          "label": "05_gidis_3",
+          "direction": "gidis",
+          "distance_mm": 446.2,
+          "duration_sec": 9.4,
+          "plateau_speed_mm_s": 59.25,
+          "expected_speed_mm_s": 60.0,
+          "error_pct": -1.251
+        },
+        {
+          "label": "06_gelis_3",
+          "direction": "gelis",
+          "distance_mm": 445.96,
+          "duration_sec": 8.33,
+          "plateau_speed_mm_s": 68.721,
+          "expected_speed_mm_s": 70.0,
+          "error_pct": -1.828
+        }
+      ],
+      "saturated_passes": [
+        {
+          "label": "07_gidis_4",
+          "direction": "gidis",
+          "distance_mm": 446.17,
+          "duration_sec": 7.9,
+          "plateau_speed_mm_s": 72.394,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -9.507
+        },
+        {
+          "label": "08_gelis_4",
+          "direction": "gelis",
+          "distance_mm": 446.27,
+          "duration_sec": 7.87,
+          "plateau_speed_mm_s": 72.713,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -9.108
+        },
+        {
+          "label": "09_gidis_5",
+          "direction": "gidis",
+          "distance_mm": 445.79,
+          "duration_sec": 7.9,
+          "plateau_speed_mm_s": 72.283,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -9.646
+        },
+        {
+          "label": "10_gelis_5",
+          "direction": "gelis",
+          "distance_mm": 445.61,
+          "duration_sec": 7.83,
+          "plateau_speed_mm_s": 72.644,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -9.195
+        },
+        {
+          "label": "11_gidis_6",
+          "direction": "gidis",
+          "distance_mm": 445.95,
+          "duration_sec": 7.9,
+          "plateau_speed_mm_s": 72.335,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -9.581
+        },
+        {
+          "label": "12_gelis_6",
+          "direction": "gelis",
+          "distance_mm": 446.02,
+          "duration_sec": 7.87,
+          "plateau_speed_mm_s": 72.701,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -9.124
+        },
+        {
+          "label": "13_gidis_7",
+          "direction": "gidis",
+          "distance_mm": 445.88,
+          "duration_sec": 7.9,
+          "plateau_speed_mm_s": 72.312,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -9.61
+        },
+        {
+          "label": "14_gelis_7",
+          "direction": "gelis",
+          "distance_mm": 284.86,
+          "duration_sec": 4.9,
+          "plateau_speed_mm_s": 72.642,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -9.198
+        },
+        {
+          "label": "15_gidis_8",
+          "direction": "gidis",
+          "distance_mm": 254.05,
+          "duration_sec": 4.5,
+          "plateau_speed_mm_s": 71.987,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -10.016
+        },
+        {
+          "label": "16_gelis_8",
+          "direction": "gelis",
+          "distance_mm": 428.97,
+          "duration_sec": 7.17,
+          "plateau_speed_mm_s": 72.659,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -9.176
+        },
+        {
+          "label": "17_gidis_9",
+          "direction": "gidis",
+          "distance_mm": 280.61,
+          "duration_sec": 4.87,
+          "plateau_speed_mm_s": 72.498,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -9.378
+        },
+        {
+          "label": "18_gidis_10",
+          "direction": "gidis",
+          "distance_mm": 209.64,
+          "duration_sec": 3.9,
+          "plateau_speed_mm_s": 70.413,
+          "expected_speed_mm_s": 80.0,
+          "error_pct": -11.984
+        }
+      ]
+    },
+    "03_deney2_600mm_yavas": {
+      "frame_size": [
+        2160,
+        646
+      ],
+      "fps": 29.995305898920357,
+      "total_frames": 6390,
+      "calibration": {
+        "rod_spacing_px": 159.07,
+        "rail_angle_deg": 2.522,
+        "f_px": 1556.81,
+        "z_rod_mm": 685.1,
+        "z_plane_mm": 656.1,
+        "scale_px_per_mm": 2.3729,
+        "source": "cad_auto_rail"
+      },
+      "n_clean_labeled": 2,
+      "n_saturated": 0,
+      "clean_mae_mm_s": 0.0755,
+      "clean_rmse_mm_s": 0.0755,
+      "clean_mape_pct": 1.2667,
+      "clean_passes": [
+        {
+          "label": "01_gidis_1",
+          "direction": "gidis",
+          "distance_mm": 573.97,
+          "duration_sec": 116.48,
+          "plateau_speed_mm_s": 4.922,
+          "expected_speed_mm_s": 5.0,
+          "error_pct": -1.567
+        },
+        {
+          "label": "02_gelis_1",
+          "direction": "gelis",
+          "distance_mm": 592.0,
+          "duration_sec": 81.08,
+          "plateau_speed_mm_s": 7.427,
+          "expected_speed_mm_s": 7.5,
+          "error_pct": -0.967
+        }
+      ],
+      "saturated_passes": []
+    },
+    "04_deney1_200mm": {
+      "frame_size": [
+        2160,
+        646
+      ],
+      "fps": 29.992959399202064,
+      "total_frames": 4260,
+      "calibration": {
+        "rod_spacing_px": 158.92,
+        "rail_angle_deg": 2.371,
+        "f_px": 1556.81,
+        "z_rod_mm": 685.7,
+        "z_plane_mm": 656.7,
+        "scale_px_per_mm": 2.3706,
+        "source": "cad_auto_rail"
+      },
+      "n_clean_labeled": 0,
+      "n_saturated": 0,
+      "clean_mae_mm_s": null,
+      "clean_rmse_mm_s": null,
+      "clean_mape_pct": null,
+      "clean_passes": [
+        {
+          "label": "01_gelis_1",
+          "direction": "gelis",
+          "distance_mm": 195.58,
+          "duration_sec": 11.77,
+          "plateau_speed_mm_s": 21.916,
+          "expected_speed_mm_s": null,
+          "error_pct": null
+        },
+        {
+          "label": "02_gidis_1",
+          "direction": "gidis",
+          "distance_mm": 195.87,
+          "duration_sec": 14.9,
+          "plateau_speed_mm_s": 14.641,
+          "expected_speed_mm_s": null,
+          "error_pct": null
+        },
+        {
+          "label": "03_gelis_2",
+          "direction": "gelis",
+          "distance_mm": 196.1,
+          "duration_sec": 10.77,
+          "plateau_speed_mm_s": 28.644,
+          "expected_speed_mm_s": null,
+          "error_pct": null
+        },
+        {
+          "label": "04_gidis_2",
+          "direction": "gidis",
+          "distance_mm": 196.28,
+          "duration_sec": 14.9,
+          "plateau_speed_mm_s": 14.589,
+          "expected_speed_mm_s": null,
+          "error_pct": null
+        },
+        {
+          "label": "05_gelis_3",
+          "direction": "gelis",
+          "distance_mm": 196.46,
+          "duration_sec": 10.77,
+          "plateau_speed_mm_s": 28.292,
+          "expected_speed_mm_s": null,
+          "error_pct": null
+        },
+        {
+          "label": "06_gidis_3",
+          "direction": "gidis",
+          "distance_mm": 196.59,
+          "duration_sec": 14.97,
+          "plateau_speed_mm_s": 14.662,
+          "expected_speed_mm_s": null,
+          "error_pct": null
+        },
+        {
+          "label": "07_gelis_4",
+          "direction": "gelis",
+          "distance_mm": 196.24,
+          "duration_sec": 10.8,
+          "plateau_speed_mm_s": 27.811,
+          "expected_speed_mm_s": null,
+          "error_pct": null
+        },
+        {
+          "label": "08_gidis_4",
+          "direction": "gidis",
+          "distance_mm": 196.24,
+          "duration_sec": 14.84,
+          "plateau_speed_mm_s": 14.647,
+          "expected_speed_mm_s": null,
+          "error_pct": null
+        }
+      ],
+      "saturated_passes": []
+    }
+  },
+  "saturation_case_study": [],
+  "background_shift_paired": [
+    {
+      "label": "01_gidis_1",
+      "expected_mm_s": 20.0,
+      "black_bg_mm_s": 19.934,
+      "wood_bg_mm_s": 19.649,
+      "diff_mm_s": -0.285
+    },
+    {
+      "label": "02_gelis_1",
+      "expected_mm_s": 30.0,
+      "black_bg_mm_s": 30.194,
+      "wood_bg_mm_s": 29.836,
+      "diff_mm_s": -0.358
+    },
+    {
+      "label": "03_gidis_2",
+      "expected_mm_s": 40.0,
+      "black_bg_mm_s": 40.143,
+      "wood_bg_mm_s": 39.687,
+      "diff_mm_s": -0.456
+    },
+    {
+      "label": "04_gelis_2",
+      "expected_mm_s": 50.0,
+      "black_bg_mm_s": 49.184,
+      "wood_bg_mm_s": 48.548,
+      "diff_mm_s": -0.636
+    },
+    {
+      "label": "05_gidis_3",
+      "expected_mm_s": 60.0,
+      "black_bg_mm_s": 60.12,
+      "wood_bg_mm_s": 59.25,
+      "diff_mm_s": -0.87
+    },
+    {
+      "label": "06_gelis_3",
+      "expected_mm_s": 70.0,
+      "black_bg_mm_s": 69.725,
+      "wood_bg_mm_s": 68.721,
+      "diff_mm_s": -1.004
+    }
+  ],
+  "saturation_summary": {
+    "n_passes": 12,
+    "commanded_range_mm_s": [
+      80.0,
+      80.0
+    ],
+    "measured_mean_mm_s": 73.264,
+    "measured_std_mm_s": 0.625,
+    "measured_median_mm_s": 73.384
+  },
+  "background_shift_mae_diff_mm_s": 0.6015
+}

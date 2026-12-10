@@ -43,13 +43,13 @@ def apply_springer_style() -> None:
         {
             "font.family": "sans-serif",
             "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
-            "font.size": 8.8,
-            "axes.titlesize": 9.5,
+            "font.size": 10.2,
+            "axes.titlesize": 11.2,
             "axes.titleweight": "bold",
-            "axes.labelsize": 8.8,
-            "xtick.labelsize": 8.0,
-            "ytick.labelsize": 8.0,
-            "legend.fontsize": 7.6,
+            "axes.labelsize": 10.2,
+            "xtick.labelsize": 9.2,
+            "ytick.labelsize": 9.2,
+            "legend.fontsize": 8.6,
             "figure.dpi": 300,
             "savefig.dpi": 600,
             "axes.spines.top": False,
@@ -90,8 +90,8 @@ def draw_box(
     facecolor: str,
     edgecolor: str,
     title_color: str = "#0F172A",
-    title_size: float = 8.0,
-    sub_size: float = 6.9,
+    title_size: float = 9.0,
+    sub_size: float = 7.7,
 ) -> None:
     box = patches.FancyBboxPatch(
         (x, y),
@@ -596,11 +596,11 @@ def generate_fig3_cross_scale_arena(exp_dir: Path, fm: dict[str, Any], out_dir: 
         ("per_domain_mult_bias", "Per-Dom\nBias"),
         ("log_linear_ridge", "Log-Lin\nRidge"),
         ("log_gbdt", "Log-\nGBDT"),
-        ("additive_nrc", "Add.\nNRC"),
-        ("plain_log_mlp", "Plain\nLog-MLP"),
-        ("micro_resmlp_17kb", f"Micro\n({micro_kb:.0f} KB)"),
+        ("additive_nrc", "Add.\n(m/s)"),
+        ("rel_loss_additive_nrc", "Add.\n(Rel.)"),
+        ("plain_log_mlp", "Plain\nMLP"),
+        ("micro_resmlp_17kb", f"Micro\n({micro_kb:.0f}K)"),
         ("univ_nrc_no_prior", "No-\nPrior"),
-        ("univ_nrc_full", "ScaleNRC\nBase"),
         ("univ_nrc_wide_prior", "ScaleNRC\nWide"),
     ]
     m_items = [(k, lbl) for k, lbl in m_order if k in ar]
@@ -656,12 +656,12 @@ def generate_fig3_cross_scale_arena(exp_dir: Path, fm: dict[str, Any], out_dir: 
     if any(g > 0 for g in geo_m):
         ax2.plot(x, geo_m, "-D", color="#0F172A", lw=1.35, ms=4.5, zorder=6, label="5-Reg. GeoMean")
     ax2.set_xticks(x)
-    ax2.set_xticklabels([lbl for _, lbl in m_items], fontsize=6.4)
+    ax2.set_xticklabels([lbl for _, lbl in m_items], fontsize=8.0)
     ax2.set_yscale("log")
-    ax2.set_ylim(0.8, 70.0)
-    ax2.set_ylabel("OOF MAPE across 5 Regimes (%, log)")
-    ax2.set_title("(b) Cross-Scale 5-Regime NRC Model Arena (8,000x Span)")
-    ax2.legend(loc="upper right", frameon=True, framealpha=0.95, fontsize=6.5, ncol=3)
+    ax2.set_ylim(0.8, 75.0)
+    ax2.set_ylabel("OOF MAPE across 5 Regimes (%, log)", fontsize=9.8)
+    ax2.set_title("(b) Cross-Scale 5-Regime Model Arena (8,000x Span)", fontsize=10.8)
+    ax2.legend(loc="upper right", frameon=True, framealpha=0.95, fontsize=7.6, ncol=3)
 
     fig.tight_layout(w_pad=1.8)
     save_fig(fig, out_dir, "Fig3")
@@ -701,11 +701,11 @@ def generate_fig4_lovo_and_forespeed(exp_dir: Path, fm: dict[str, Any], out_dir:
         lovo_mean, color=PALETTE["green"], ls=":", lw=1.3, label=f"LOVO Mean ({lovo_mean:.2f} km/h)"
     )
     ax1.set_yticks(y)
-    ax1.set_yticklabels([veh_pretty.get(k, k) for k in vehs], fontsize=7.4)
+    ax1.set_yticklabels([veh_pretty.get(k, k) for k in vehs], fontsize=8.6)
     ax1.set_xlim(0, max(v_raw + v_nrc) * 1.15)
-    ax1.set_xlabel("MAE (km/h)")
-    ax1.set_title("(a) VS13 Leave-One-Vehicle-Out (13 Vehicles)")
-    ax1.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=7.1)
+    ax1.set_xlabel("MAE (km/h)", fontsize=10.0)
+    ax1.set_title("(a) VS13 Leave-One-Vehicle-Out (13 Vehicles)", fontsize=10.8)
+    ax1.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=8.2)
 
     # Panel (b): Few-Shot Target-Camera Calibration Learning Curves (else ForeSpeed)
     rev_p = exp_dir / "jrtip_rev_nrc_results.json"
@@ -740,12 +740,12 @@ def generate_fig4_lovo_and_forespeed(exp_dir: Path, fm: dict[str, Any], out_dir:
                 if raw_v is not None:
                     ax2.axhline(raw_v, color=col, ls="--", lw=0.95, alpha=0.65)
         ax2.set_xticks(x_idx)
-        ax2.set_xticklabels([str(k) for k in ks_grid])
-        ax2.set_xlabel("Labeled Calibration Passes per Target Camera / Domain ($K$)")
-        ax2.set_ylabel("Target-Camera OOF MAE (km/h)")
-        ax2.set_title("(b) Few-Shot Target-Camera Calibration Curves (3 Seeds)")
+        ax2.set_xticklabels([str(k) for k in ks_grid], fontsize=9.4)
+        ax2.set_xlabel("Labeled Calibration Passes per Target Camera / Domain ($K$)", fontsize=10.0)
+        ax2.set_ylabel("Target-Camera OOF MAE (km/h)", fontsize=10.0)
+        ax2.set_title("(b) Few-Shot Target-Camera Calibration Curves (3 Seeds)", fontsize=10.8)
         ax2.set_ylim(0.0, 21.0)
-        ax2.legend(loc="upper right", frameon=True, framealpha=0.94, fontsize=6.9)
+        ax2.legend(loc="upper right", frameon=True, framealpha=0.94, fontsize=8.2)
     else:
         fs = fm["forespeed_summary"]
         va_fs = fm.get("vlm_bootstrap_ablation", {}).get("forespeed", {})
@@ -818,16 +818,16 @@ def generate_fig5_risk_coverage(fm: dict[str, Any], out_dir: Path) -> None:
         if mae:
             ymax = max(ymax, max(mae) * 1.32)
         ax.plot(cov, mae, f"-{marker}", lw=1.8, ms=4.5, color=color, label=label)
-    ax.set_xlabel("Coverage (% of Accepted Vehicles / Videos)", fontsize=8.5)
-    ax.set_ylabel("Selective Risk: OOF MAE (km/h)", fontsize=8.5)
+    ax.set_xlabel("Coverage (% of Accepted Vehicles / Videos)", fontsize=10.5)
+    ax.set_ylabel("Selective Risk: OOF MAE (km/h)", fontsize=10.5)
     ax.set_xlim(47, 103)
     ax.set_ylim(0.5, 5.85)
     ax.legend(
         loc="center right",
-        bbox_to_anchor=(0.99, 0.56),
+        bbox_to_anchor=(0.99, 0.50),
         frameon=True,
         framealpha=0.96,
-        fontsize=6.5,
+        fontsize=7.6,
         ncol=1,
     )
     fig.tight_layout()
@@ -850,7 +850,7 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
         return
 
     fig, (ax, ax_b) = plt.subplots(
-        1, 2, figsize=(10.6, 2.95), gridspec_kw={"width_ratios": [1.18, 1.0]}
+        1, 2, figsize=(10.8, 3.22), gridspec_kw={"width_ratios": [1.18, 1.0]}
     )
 
     # Panel (a): Multi-platform End-to-End 1080p FPS (CPU 4T/24T, GPU, Metric Depth)
@@ -877,7 +877,7 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
                 ss_fps = 1000.0 / (float(d["det_mean_ms"]) + dec_p50 + down_ms)
                 pwr = float(d.get("pmic_power_mean_w", 5.65))
                 plat_bars.append(
-                    (f"RPi 5 ARM64\n(YOLO26n, {pwr:.1f}W)", ss_fps, PALETTE["vermilion"])
+                    (f"RPi 5 ORT ARM64\n(YOLO26n, {pwr:.1f}W)", ss_fps, PALETTE["vermilion"])
                 )
 
     # Pure-Rust 4T edge & 24T profiles
@@ -922,13 +922,13 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
     ax.axvline(30.0, color=PALETTE["vermilion"], ls="--", lw=1.3, label="30 FPS Real-Time")
     ax.set_xscale("log")
     ax.set_yticks(yp)
-    ax.set_yticklabels([b[0] for b in plat_bars], fontsize=7.2)
+    ax.set_yticklabels([b[0] for b in plat_bars], fontsize=8.5)
     ax.invert_yaxis()
-    ax.set_xlim(1.0, max(vals_fps) * 3.8)
-    ax.set_xlabel("End-to-End 1080p Throughput (FPS, log scale)")
-    ax.set_title("(a) End-to-End 1080p Throughput (Decode + Det. + 3D Engine)")
+    ax.set_xlim(1.0, max(vals_fps) * 4.4)
+    ax.set_xlabel("End-to-End 1080p Throughput (FPS, log scale)", fontsize=10.0)
+    ax.set_title("(a) End-to-End 1080p Throughput (Decode + Det. + 3D Engine)", fontsize=10.6)
     ax.legend(
-        loc="center right", bbox_to_anchor=(0.99, 0.49), fontsize=6.9, frameon=True, framealpha=0.96
+        loc="center right", bbox_to_anchor=(0.99, 0.49), fontsize=8.2, frameon=True, framealpha=0.96
     )
     for bar, v in zip(bars_p, vals_fps, strict=True):
         ax.text(
@@ -936,7 +936,7 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
             bar.get_y() + bar.get_height() / 2,
             f"{v:.1f} FPS",
             va="center",
-            fontsize=7.1,
+            fontsize=8.4,
             fontweight="bold",
         )
 
@@ -972,18 +972,18 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
     bars = ax_b.barh(y_pos, vals, color=cols, alpha=0.92)
     ax_b.set_xscale("log")
     ax_b.set_yticks(y_pos)
-    ax_b.set_yticklabels(names, fontsize=7.2)
+    ax_b.set_yticklabels(names, fontsize=8.5)
     ax_b.invert_yaxis()
-    ax_b.set_xlabel("Mean Per-Frame Latency (ms, log scale)")
-    ax_b.set_title(f"(b) Module Latency Breakdown (3D Core = {down_ms:.2f} ms)")
-    ax_b.set_xlim(1e-4, 380.0)
+    ax_b.set_xlabel("Mean Per-Frame Latency (ms, log scale)", fontsize=10.0)
+    ax_b.set_title(f"(b) Module Latency Breakdown (3D Core = {down_ms:.2f} ms)", fontsize=10.6)
+    ax_b.set_xlim(1e-4, 520.0)
     for bar, v in zip(bars, vals, strict=True):
         lbl = (
             f"{v:.2f} ms"
             if v >= 0.1
             else (f"{v * 1000:.1f} $\\mu$s" if v >= 0.001 else f"{v * 1000:.2f} $\\mu$s")
         )
-        ax_b.text(v * 1.25, bar.get_y() + bar.get_height() / 2, lbl, va="center", fontsize=7.0)
+        ax_b.text(v * 1.25, bar.get_y() + bar.get_height() / 2, lbl, va="center", fontsize=8.3)
 
     fig.tight_layout(w_pad=1.8)
     save_fig(fig, out_dir, "Fig6")
@@ -1326,12 +1326,17 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     va_fs = fm.get("vlm_bootstrap_ablation", {}).get("forespeed", {})
     q4_fs = fm.get("vlm_qwen4_comparison", {}).get("forespeed", {}).get("qwen4", {})
     fs4 = fm.get("forespeed_four_tier", {})
+    fs_const_pass = (
+        rev_nrc.get("exp5_effect_sizes", {})
+        .get("forespeed_14_physical_passes", {})
+        .get("constant_48_28_mae", fs.get("constant_mae", 0.46))
+    )
     items = [
         ("Raw\nPhysics", fs.get("raw_mae", 16.67), PALETTE["slate"]),
         ("VS13→FS\nZero-Shot", fs.get("zero_shot_mae", 16.63), PALETTE["orange"]),
         ("LOCO\n(5 Cams)", fs.get("loco_mae", 4.55), PALETTE["sky"]),
-        ("Pass\n5-Fold CV", fs.get("pass_cv_mae", 1.43), PALETTE["blue"]),
-        ("Trivial\nConst.", fs.get("constant_mae", 0.49), PALETTE["vermilion"]),
+        ("Stream\n5-Fold CV", fs.get("pass_cv_mae", 1.43), PALETTE["blue"]),
+        ("Const.\n(14-Pass)", fs_const_pass, PALETTE["vermilion"]),
         ("VLM\n(1-frame)", va_fs.get("v1", {}).get("nrc_mae_kmh", 3.17), PALETTE["muted"]),
         ("VLM\nQwen3.8", fs4.get("zero-prior-vlm", {}).get("nrc_mae_kmh", 1.48), PALETTE["blue"]),
         ("VLM\nQwen4", q4_fs.get("nrc_mae_kmh", 1.54), PALETTE["green"]),
@@ -1348,7 +1353,7 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     ax1.set_xticklabels([i[0] for i in items], fontsize=7.0)
     ax1.set_ylim(0, max(i[1] for i in items) * 1.18)
     ax1.set_ylabel("Strict OOF MAE (km/h)")
-    ax1.set_title("(a) ForeSpeed Honesty Audit & Calibration-Free VLM Backbones")
+    ax1.set_title("(a) ForeSpeed Audit & Calibration-Free VLMs", fontsize=10.4)
     for b, (_, v, _) in zip(bars, items, strict=True):
         ax1.text(
             b.get_x() + b.get_width() / 2,
