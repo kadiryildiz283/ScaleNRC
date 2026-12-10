@@ -702,10 +702,10 @@ def generate_fig4_lovo_and_forespeed(exp_dir: Path, fm: dict[str, Any], out_dir:
     )
     ax1.set_yticks(y)
     ax1.set_yticklabels([veh_pretty.get(k, k) for k in vehs], fontsize=8.6)
-    ax1.set_xlim(0, max(v_raw + v_nrc) * 1.15)
+    ax1.set_xlim(0, max(v_raw + v_nrc) * 1.24)
     ax1.set_xlabel("MAE (km/h)", fontsize=10.0)
     ax1.set_title("(a) VS13 Leave-One-Vehicle-Out (13 Vehicles)", fontsize=10.8)
-    ax1.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=8.2)
+    ax1.legend(loc="lower right", frameon=True, framealpha=0.95, fontsize=7.6)
 
     # Panel (b): Few-Shot Target-Camera Calibration Learning Curves (else ForeSpeed)
     rev_p = exp_dir / "jrtip_rev_nrc_results.json"
@@ -755,8 +755,8 @@ def generate_fig4_lovo_and_forespeed(exp_dir: Path, fm: dict[str, Any], out_dir:
             ("Raw\nPhysics", fs.get("raw_mae", 16.67), PALETTE["slate"]),
             ("VS13→FS\nZero-Shot", fs.get("zero_shot_mae", 16.63), PALETTE["orange"]),
             ("LOCO\n(5 Cams)", fs.get("loco_mae", 4.55), PALETTE["sky"]),
-            ("Pass\n5-Fold CV", fs.get("pass_cv_mae", 1.43), PALETTE["blue"]),
-            ("Trivial\nConst.", fs.get("constant_mae", 0.49), PALETTE["vermilion"]),
+            ("Stream\n5-Fold CV", fs.get("pass_cv_mae", 1.43), PALETTE["blue"]),
+            ("Const.\n(14-Pass)", fs.get("constant_mae", 0.46), PALETTE["vermilion"]),
             ("VLM\n(1-frame)", va_fs.get("v1", {}).get("nrc_mae_kmh", 3.17), PALETTE["muted"]),
             (
                 "VLM\nQwen3.8",
@@ -777,7 +777,7 @@ def generate_fig4_lovo_and_forespeed(exp_dir: Path, fm: dict[str, Any], out_dir:
         ax2.set_xticklabels([i[0] for i in items], fontsize=7.0)
         ax2.set_ylim(0, max(i[1] for i in items) * 1.18)
         ax2.set_ylabel("Strict OOF MAE (km/h)")
-        ax2.set_title("(b) ForeSpeed Honesty Audit & Calibration-Free VLM Backbones")
+        ax2.set_title("(b) ForeSpeed Domain-Shift Audit & Calibration-Free VLM Backbones")
         for b, (_, v, _) in zip(bars, items, strict=True):
             ax2.text(
                 b.get_x() + b.get_width() / 2,
@@ -801,7 +801,7 @@ def generate_fig5_risk_coverage(fm: dict[str, Any], out_dir: Path) -> None:
             "brno_calibrated_cam",
             PALETTE["purple"],
             "P",
-            f"BrnoCompSpeed Highway (N={brno_n_lbl:,})",
+            f"BrnoCompSpeed 7-Loc LOLO (N={brno_n_lbl:,})",
         ),
         ("vs13_class_prior", PALETTE["orange"], "s", "VS13 Class-Prior (OOF)"),
         ("vs13_zero_prior_vlm", PALETTE["vermilion"], "o", "VS13 Calib.-Free VLM (OOF)"),
@@ -824,10 +824,10 @@ def generate_fig5_risk_coverage(fm: dict[str, Any], out_dir: Path) -> None:
     ax.set_ylim(0.5, 5.85)
     ax.legend(
         loc="center right",
-        bbox_to_anchor=(0.99, 0.50),
+        bbox_to_anchor=(0.99, 0.545),
         frameon=True,
         framealpha=0.96,
-        fontsize=7.6,
+        fontsize=7.0,
         ncol=1,
     )
     fig.tight_layout()
@@ -1011,16 +1011,30 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
         edgecolor="white",
         label="Natural Wood BG (Unseen, Raw)",
     )
-    wood_nrc = fm.get("nrc_suite", {}).get("rig_holdout_wood_bg", {})
-    if wood_nrc.get("nrc_mae") is not None:
+    rev_nrc_path_esm = exp_dir / "jrtip_rev_nrc_results.json"
+    rev_nrc_esm = (
+        json.loads(rev_nrc_path_esm.read_text(encoding="utf-8"))
+        if rev_nrc_path_esm.exists()
+        else {}
+    )
+    wide_ar = (
+        rev_nrc_esm.get("exp6_full_5regime_arena", {})
+        .get("summary", {})
+        .get("univ_nrc_wide_prior_128d", {})
+    )
+    wood_mae_cur = wide_ar.get("wood_mae")
+    wood_mape_cur = wide_ar.get("wood_mape_pct")
+    if wood_mae_cur is None:
+        wood_nrc = fm.get("nrc_suite", {}).get("rig_holdout_wood_bg", {})
+        wood_mae_cur = wood_nrc.get("nrc_mae")
+        wood_mape_cur = wood_nrc.get("nrc_mape_pct")
+    if wood_mae_cur is not None:
         ax1.axhline(
-            wood_nrc["nrc_mae"],
+            wood_mae_cur,
             color=PALETTE["green"],
             ls="--",
             lw=1.5,
-            label=(
-                f"Wood BG + NRC ({wood_nrc['nrc_mae']:.2f} mm/s, {wood_nrc['nrc_mape_pct']:.2f}%)"
-            ),
+            label=(f"Wood BG + ScaleNRC ({wood_mae_cur:.2f} mm/s, {wood_mape_cur:.2f}%)"),
         )
     ax1.set_xticks(x)
     ax1.set_xticklabels([f"{int(s)}" for s in speeds])
@@ -1146,14 +1160,23 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     fig, (ax1, ax2) = plt.subplots(
         1, 2, figsize=(11.2, 3.7), gridspec_kw={"width_ratios": [1.18, 1.0]}
     )
+    ut_wide_lodo = (
+        rev_nrc_esm.get("exp1_identity_prior", {})
+        .get("wide_prior", {})
+        .get("utfpr", {})
+        .get("nrc", {})
+        .get("mae", prot["zero_shot_transfer"]["nrc_mae"])
+    )
+    ut_wide_oof = wide_ar.get("utfpr_mae", prot["lovo_overall"]["nrc_mae"])
     p_items = [
         ("Calib.-Free\nVP+Geo\n(Raw)", vlm["raw_mae_kmh"], PALETTE["vermilion"]),
         ("Calib.-Free\nVP+Geo\n(OOF)", vlm["nrc_mae_kmh"], PALETTE["orange"]),
         ("Calib.\nRaw\nPhysics", cal["raw_mae_kmh"], PALETTE["slate"]),
-        ("Zero-Shot\nNRC\n(0 UTFPR)", prot["zero_shot_transfer"]["nrc_mae"], PALETTE["purple"]),
+        ("Wide-Prior\nLODO\n(0 UTFPR)", ut_wide_lodo, PALETTE["purple"]),
         ("Cross-Day\nCloudy\n→ Sun", cs["train_s1_test_s2"]["nrc_mae"], PALETTE["sky"]),
         ("Cross-Day\nSun →\nCloudy", cs["train_s2_test_s1"]["nrc_mae"], PALETTE["blue"]),
-        ("5-Session\nLOVO\nNRC", prot["lovo_overall"]["nrc_mae"], PALETTE["green"]),
+        ("Joint\n5-Sess.\nOOF", ut_wide_oof, "#0F766E"),
+        ("5-Sess.\nLOVO\nNRC", prot["lovo_overall"]["nrc_mae"], PALETTE["green"]),
     ]
     b1 = ax1.bar(
         range(len(p_items)),
@@ -1180,15 +1203,17 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
         )
 
     ln = cal["lane_nrc_mae_kmh"]
+    lovo_cars = prot.get("lovo_cars", {}).get("nrc_mae", cal["cars_nrc_mae_kmh"])
+    lovo_motos = prot.get("lovo_motorcycles", {}).get("nrc_mae", cal["motorcycles_nrc_mae_kmh"])
     b_items = [
         (f"Cars\nRaw\n(N={cal['n_cars']})", cal["cars_raw_mae_kmh"], PALETTE["muted"]),
-        ("Cars\nOOF NRC", cal["cars_nrc_mae_kmh"], PALETTE["blue"]),
+        ("Cars\nLOVO NRC", lovo_cars, PALETTE["blue"]),
         (
             f"Motos\nRaw\n(N={cal['n_motorcycles']})",
             cal["motorcycles_raw_mae_kmh"],
             PALETTE["slate"],
         ),
-        ("Motos\nOOF NRC", cal["motorcycles_nrc_mae_kmh"], PALETTE["green"]),
+        ("Motos\nLOVO NRC", lovo_motos, PALETTE["green"]),
         ("Lane 1\n(Left)", ln["1"], PALETTE["sky"]),
         ("Lane 2\n(Center)", ln["2"], PALETTE["orange"]),
         ("Lane 3\n(Right)", ln["3"], PALETTE["purple"]),
@@ -1205,7 +1230,7 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     ax2.set_xticklabels([i[0] for i in b_items], fontsize=7.1)
     ax2.set_ylim(0, max(i[1] for i in b_items) * 1.18)
     ax2.set_ylabel("MAE (km/h)")
-    ax2.set_title("(b) Multi-Class & Per-Lane Breakdown (OOF NRC)")
+    ax2.set_title("(b) Multi-Class (LOVO) & Per-Lane (OOF) Breakdown")
     for b, (_, v, _) in zip(b2, b_items, strict=True):
         ax2.text(
             b.get_x() + b.get_width() / 2,
@@ -1269,10 +1294,7 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     ax1.set_xticklabels([i[0] for i in bp_items], fontsize=7.2)
     ax1.set_ylim(0, max(i[1] for i in bp_items) * 1.18)
     ax1.set_ylabel("MAE (km/h)")
-    ax1.set_title(
-        f"(a) BrnoCompSpeed Progression (7 Locs, 21 Views, N={cal_b['matched_gt']:,},"
-        f" {cal_b['recall_pct']:.1f}% Rec.)"
-    )
+    ax1.set_title("(a) BrnoCompSpeed Progression (7 Locs, 21 Views)")
     for b, (_, v, _) in zip(b1, bp_items, strict=True):
         ax1.text(
             b.get_x() + b.get_width() / 2,
@@ -1305,7 +1327,7 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     ax2.set_xticklabels([i[0] for i in bb_items], fontsize=7.1)
     ax2.set_ylim(0, max(i[1] for i in bb_items) * 1.24)
     ax2.set_ylabel("MAE (km/h)")
-    ax2.set_title("(b) Viewpoint (Raw) & Speed-Band (5-Fold OOF) Breakdown")
+    ax2.set_title("(b) Viewpoint (Raw) & Speed-Band (5-Fold OOF)")
     for b, (_, v, _) in zip(b2, bb_items, strict=True):
         ax2.text(
             b.get_x() + b.get_width() / 2,

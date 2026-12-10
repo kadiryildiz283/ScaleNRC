@@ -35,7 +35,7 @@ Monocular 3D speed estimation across heterogeneous sensing regimes—from bencht
 
 | Residual Calibration Model | VS13 OOF (km/h) | ForeSpeed (km/h) | UTFPR OOF (km/h) | Brno 7-Loc (km/h) | Rig OOF (mm/s, MAPE) | Wood Holdout (MAPE) | 5-Reg. / 6-Col GeoMean (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Raw 3D Physics (No NRC) | 2.12 (3.21%) | 16.67 (34.47%) | 4.48 (10.63%) | 1.37 (1.71%) | 1.23 (7.00%) | 1.00% | 6.77 / 4.92 |
+| Raw 3D Physics (No NRC) | 2.12 (3.21%) | 16.67 (34.47%) | 4.48 (10.63%) | 1.37 (1.71%) | 1.23 (7.09%) | 1.00% | 6.77 / 4.92 |
 | Global Mult. Bias (1 param.) | 2.64 (3.87%) | 18.29 (37.82%) | 5.17 (12.02%) | 2.88 (3.56%) | 1.59 (9.11%) | 1.78% | 8.94 / 6.83 |
 | Per-Domain Mult. Bias (5 params.) | 2.21 (3.29%) | 18.77 (38.81%) | 11.87 (25.86%) | **1.01** (**1.28%**) | 2.21 (8.08%) | 7.42% | 8.06 / 7.95 |
 | Log-Linear Ridge (24 Inv.) | 3.49 (5.06%) | 13.43 (27.87%) | 5.95 (13.33%) | 4.72 (6.00%) | 2.53 (8.23%) | 9.64% | 9.85 / 9.82 |

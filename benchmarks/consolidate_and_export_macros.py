@@ -659,10 +659,17 @@ def write_latex_macros(fm: dict[str, Any], out_tex: Path) -> None:
             add("utfprLovoMed", fmt(lo.get("nrc_median_ae"), 2))
             add("utfprLovoRmse", fmt(lo.get("nrc_rmse"), 2))
             add("utfprLovoMape", fmt(lo.get("nrc_mape_pct"), 2))
+            add("utfprLovoPninetyfive", fmt(lo.get("nrc_p95"), 2))
         if "lovo_cars" in prot:
             add("utfprLovoCarsMae", fmt(prot["lovo_cars"].get("nrc_mae"), 2))
         if "lovo_motorcycles" in prot:
-            add("utfprLovoMotosMae", fmt(prot["lovo_motorcycles"].get("nrc_mae"), 2))
+            lm = prot["lovo_motorcycles"]
+            add("utfprLovoMotosMae", fmt(lm.get("nrc_mae"), 2))
+            if lm.get("raw_mae") and lm.get("nrc_mae") is not None:
+                add(
+                    "utfprLovoMotosRedPct",
+                    fmt((lm["raw_mae"] - lm["nrc_mae"]) / lm["raw_mae"] * 100.0, 1),
+                )
 
     # Level 5: BrnoCompSpeed Large-Scale Highway Benchmark macros + CPE v2 macros
     br = fm.get("brno_summary", {})
@@ -1119,6 +1126,14 @@ def write_revision_macros(exp_dir: Path, out_tex: Path) -> None:
             add("rcBrnoVthreeFullMae", rc7["100"]["mae_kmh"], ".2f")
             add("rcBrnoVthreeEightyMae", rc7["80"]["mae_kmh"], ".2f")
             add("rcBrnoVthreeEightyMed", rc7["80"]["median_ae_kmh"], ".2f")
+        rc7_lolo = (
+            rv2.get("exp7_brno_v3_risk_coverage", {})
+            .get("seven_loc_lolo_all21", {})
+            .get("points", {})
+        )
+        if "80" in rc7_lolo:
+            add("rcBrnoLoloEightyMae", rc7_lolo["80"]["mae_kmh"], ".2f")
+            add("rcBrnoLoloEightyMed", rc7_lolo["80"]["median_ae_kmh"], ".2f")
 
     # 8. Extra strong tabular/MLP baselines metadata (Log-GBDT size & CPU latency)
     ext_p = exp_dir / "extra_arena_baselines.json"
@@ -1225,6 +1240,8 @@ def write_revision_macros(exp_dir: Path, out_tex: Path) -> None:
             ev = utw.get("eval", {})
             add("utWideRawMae", eff.get("raw_mae"), ".2f")
             add("utWideMae", eff.get("nrc_mae"), ".2f")
+            add("utWideMed", ev.get("nrc_median_ae"), ".2f")
+            add("utWidePninetyfive", ev.get("nrc_p95"), ".2f")
             add("utWideRedPct", eff.get("mae_reduction_pct"), ".1f")
             add("utWideDz", eff.get("cohens_dz"), ".2f")
             add("utWideR", eff.get("rank_biserial_r"), ".2f")
