@@ -9,7 +9,7 @@ This directory mirrors the compiled manuscript and reproducibility artifacts for
 ## Contents
 
 - `main.pdf` — 12-page double-column (`[iicol]`) manuscript.
-- `ESM_1.pdf` — Online Resource 1 (Supplementary Information: verbatim Phase-1 VLM prompt, Algorithm S1, complete physical/Kalman/ZUPT constants, 24 dimensionless physics invariants, Tables S1–S10, and Figures S1–S5).
+- `ESM_1.pdf` — Online Resource 1 (Supplementary Information: verbatim Phase-1 VLM prompt, Algorithm S1, complete physical/Kalman/ZUPT constants, 24 physics-normalized features with zero-speed $\varepsilon$-guards, Tables S1–S10, and Figures S1–S5).
 - `figures/` — Vector PDF figures (`Fig1.pdf`–`Fig6.pdf`) and `Fig1.png` preview.
 - `metrics/` — Auto-generated LaTeX metric macros (`metrics_macros.tex`, `revision_macros.tex`) and the exact reproducible leakage-aware 5-fold / 7-location group CV manifest (`fold_manifest.json`).
 

@@ -22,8 +22,8 @@ Monocular 3D speed estimation across heterogeneous sensing regimes—from bencht
 
 **ScaleNRC** addresses these gaps through a clean two-phase architecture:
 
-- **Multiplicative Velocity-Scale Calibration (`ScaleNRC`, 460.5 KB ONNX):** Maps 24 dimensionless physics invariants $\Pi_k \in \mathbb{R}^{24}$ through a 3-block Pre-LayerNorm Residual MLP to a bounded log-speed residual $v_{\mathrm{nrc}} = v_{\mathrm{raw}} \exp(s_{\max}\tanh(\tilde{s}(\Pi_k)/s_{\max}))$, enforcing strict positivity, exact zero-speed invariance ($v_{\mathrm{raw}} = 0 \Rightarrow \Delta\hat{v} = 0$), and uniform relative gradients across an **$8{,}000\times$ velocity span** (`5 mm/s` to `144 km/h`).
-- **Zero-C++-Dependency Pure-Rust Engine (`scalenrc_engine` via `tract-onnx`):** Runs `YOLO26n/s` + class-partitioned `SORT`, heteroscedastic Contact-Point Estimation (`CPE`, 303.6 KB), calibrated ground-plane vs. $\chi^2$-gated dual-depth fusion, adaptive-$R$ Kalman filtering + ZUPT, and selective uncertainty abstention natively in Rust—with **zero VLM calls and zero GPU in the real-time loop** (`0.27 ms/frame` 3D core on x86; `0.34 ms/frame` on Raspberry Pi 5 ARM64).
+- **Multiplicative Velocity-Scale Calibration (`ScaleNRC`, 460.5 KB ONNX):** Maps 24 physics-normalized features $\Pi_k \in \mathbb{R}^{24}$ (17 strictly dimensionless ratios + 7 unit-referenced log-scale descriptors with explicit ONNX input clamps and $+\varepsilon$ guards) through a 3-block Pre-LayerNorm Residual MLP to a bounded log-speed residual $v_{\mathrm{nrc}} = v_{\mathrm{raw}} \exp(s_{\max}\tanh(\tilde{s}(\Pi_k)/s_{\max}))$, enforcing strict positivity, exact zero-speed invariance ($v_{\mathrm{raw}} = 0 \Rightarrow \Delta\hat{v} = 0$), and uniform relative gradients across an **$8{,}000\times$ velocity span** (`5 mm/s` to `144 km/h`).
+- **Zero-C++-Dependency Pure-Rust Engine (`scalenrc_engine` via `tract-onnx`):** Runs `YOLO26n/s` + class-partitioned `SORT`, heteroscedastic Contact-Point Estimation (`CPE`, 303.6 KB), calibrated ground-plane vs. $\chi^2$-gated dual-depth fusion, adaptive-$R$ Kalman filtering + ZUPT, and selective uncertainty abstention natively in Rust—with **zero VLM calls and zero GPU in the real-time loop** (`0.27 ms/frame` pure-Rust 3D core on x86; `0.34 ms/frame` `ORT ARM64` 3D core on Raspberry Pi 5).
 - **Optional One-Shot Phase-1 Bootstrapping ($t=0$, off-loop):** Combines deterministic local VLM visual-anchor grounding (`AutoScale`), GPU-less pure-Rust perspective-field calibration (`GeoCalib`), closed-form parallel-track vanishing points (`MotionVP`), and horizon refinement (`SGPE`).
 - **Leakage-Aware Evaluation (`x_val=None`):** All cross-validation splits group strictly by physical unit (video/vehicle on `VS13`, 14 independent physical passes on `ForeSpeed`, recording session on `UTFPR`, all 7 physical highway bridges / 21 synchronized views kept together on `BrnoCompSpeed`, and unseen wood background holdout + zero-shot rail LODO on the ESP32 rail).
 
@@ -38,8 +38,8 @@ Monocular 3D speed estimation across heterogeneous sensing regimes—from bencht
 | Raw 3D Physics (No NRC) | 2.12 (3.21%) | 16.67 (34.47%) | 4.48 (10.63%) | 1.37 (1.71%) | 1.23 (7.09%) | 1.00% | 6.77 / 4.92 |
 | Global Mult. Bias (1 param.) | 2.64 (3.87%) | 18.29 (37.82%) | 5.17 (12.02%) | 2.88 (3.56%) | 1.59 (9.11%) | 1.78% | 8.94 / 6.83 |
 | Per-Domain Mult. Bias (5 params.) | 2.21 (3.29%) | 18.77 (38.81%) | 11.87 (25.86%) | **1.01** (**1.28%**) | 2.21 (8.08%) | 7.42% | 8.06 / 7.95 |
-| Log-Linear Ridge (24 Inv.) | 3.49 (5.06%) | 13.43 (27.87%) | 5.95 (13.33%) | 4.72 (6.00%) | 2.53 (8.23%) | 9.64% | 9.85 / 9.82 |
-| Log-Ridge Poly-2 (24 Inv.) | 6.07 (8.07%) | 10.65 (22.08%) | 3.39 (8.24%) | 5.36 (6.41%) | 1.78 (7.96%) | 1.97% | 9.44 / 7.27 |
+| Log-Linear Ridge (24 Feat.) | 3.49 (5.06%) | 13.43 (27.87%) | 5.95 (13.33%) | 4.72 (6.00%) | 2.53 (8.23%) | 9.64% | 9.85 / 9.82 |
+| Log-Ridge Poly-2 (24 Feat.) | 6.07 (8.07%) | 10.65 (22.08%) | 3.39 (8.24%) | 5.36 (6.41%) | 1.78 (7.96%) | 1.97% | 9.44 / 7.27 |
 | Log-GBDT (250 trees, 910.8 KB, 1,665 µs) | 1.51 (2.37%) | 1.63 (3.39%) | 1.77 (4.14%) | 1.25 (1.56%) | 1.19 (7.88%) | 3.68% | 3.33 / 3.38 |
 | Additive Physics NRC ($\Delta v$ in m/s) | 1.06 (1.75%) | 1.12 (2.33%) | 1.34 (3.29%) | 1.28 (1.60%) | 1.56 (8.99%) | 5.03% | 2.87 / 3.15 |
 | Rel-Loss Additive NRC ($\|\Delta v\|/v$, $d=128$) | 1.74 (2.67%) | 2.47 (5.11%) | 1.58 (3.73%) | 2.02 (2.53%) | 0.93 (5.82%) | 1.58% | 3.76 / 3.25 |
@@ -80,7 +80,7 @@ Monocular 3D speed estimation across heterogeneous sensing regimes—from bencht
 | ORT CPU (Ryzen AI 9 HX 370 4T / 24T) | YOLO26n | 28.3 / 33.1 | 34.9 / 38.7 — 29.1 / 35.3 | 100.0 / 15.0 | 0.34 | 15.1 / 15.0 (live PPT) |
 | **ORT CUDA (NVIDIA RTX 5090, FP32)** | **YOLO26s / n** | **118.7 / 116.7** | **8.1 / 11.0 / 12.4** | **0.0** | 1.62 / 1.75 | 122 / 131 (live) |
 
-*Downstream 3D kinematics + ScaleNRC core executes in **0.27 ms/frame** on x86 (ScaleNRC = 14.0 µs; Dual-Depth+Kalman = 0.30 µs) and **0.34 ms/frame** on a single Raspberry Pi 5 Cortex-A76 core (ScaleNRC = 192.1 µs).*
+*Downstream 3D kinematics + ScaleNRC core executes in **0.27 ms/frame** in pure Rust on x86 (ScaleNRC = 14.0 µs; Dual-Depth+Kalman = 0.30 µs) and **0.34 ms/frame** via `ORT ARM64` on a single Raspberry Pi 5 Cortex-A76 core (ScaleNRC = 192.1 µs).*
 
 ---
 
@@ -155,8 +155,8 @@ Raw third-party video archives are **not** redistributed in this repository; ple
 - **VS13 (Roadside, 400 passes, 13 vehicles):** Đukanović et al., TELFOR 2022 ([DOI: 10.1109/TELFOR56187.2022.9983773](https://doi.org/10.1109/TELFOR56187.2022.9983773))
 - **ForeSpeed (Residential CCTV, 14 physical passes across 5 camera families):** Iuliani et al., *J. Imaging* 2026 ([DOI: 10.3390/jimaging12100488](https://doi.org/10.3390/jimaging12100488))
 - **UTFPR / Luvizon (3-lane urban, cars + motorcycles):** Luvizon et al., *IEEE T-ITS* 2017 ([DOI: 10.1109/TITS.2016.2606369](https://doi.org/10.1109/TITS.2016.2606369))
-- **BrnoCompSpeed (7 physical bridges / 21 views, 21,039 radar-verified vehicles):** Sochor et al., *IEEE T-ITS* 2019 ([DOI: 10.1109/TITS.2018.2825609](https://doi.org/10.1109/TITS.2018.2825609))
-- **Level-1 ESP32 Benchtop Rail (`5–70 mm/s`):** Full FreeCAD STEP/STL/3MF parts, ESP32 PlatformIO firmware, and processed telemetry CSVs for all 30 validation passes are included in [`hardware_rig/`](hardware_rig/) (`hardware_rig/data/`).
+- **BrnoCompSpeed (7 physical bridges / 21 synchronized views, 21,039 radar-verified view observations):** Sochor et al., *IEEE T-ITS* 2019 ([DOI: 10.1109/TITS.2018.2825609](https://doi.org/10.1109/TITS.2018.2825609))
+- **Level-1 ESP32 Benchtop Rail (`5–70 mm/s`):** Full FreeCAD STEP/STL/3MF parts, ESP32 PlatformIO firmware, and processed telemetry CSVs for all 30 validation passes are included in [`hardware_rig/`](hardware_rig/) (`hardware_rig/data/`); raw multi-GB Level-1 rail video captures are available from the corresponding author upon request.
 
 ---
 

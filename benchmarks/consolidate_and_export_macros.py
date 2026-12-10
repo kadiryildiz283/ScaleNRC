@@ -303,10 +303,7 @@ def write_latex_macros(fm: dict[str, Any], out_tex: Path) -> None:
         add("nrcOofRigMape", fmt(or_["nrc_mape_pct"], 2))
         add("nrcOofRigRawMae", fmt(or_["raw_mae"], 2))
         add("nrcOofRigRawMape", fmt(or_["raw_mape_pct"], 2))
-    wood = nrc.get("rig_holdout_wood_bg", {})
-    if wood:
-        add("rigWoodNrcMae", fmt(wood.get("nrc_mae"), 2))
-        add("rigWoodNrcMape", fmt(wood.get("nrc_mape_pct"), 2))
+    # Held-out wood NRC metrics are exported in revision_macros.tex (arFullWood*/arWideWood*).
 
     probes = nrc.get("probes", {})
     if "video1_zeroshot_tabletop_140mm_s" in probes:
@@ -432,7 +429,7 @@ def write_latex_macros(fm: dict[str, Any], out_tex: Path) -> None:
         add("forePassCvPval", fmt_pval(fs_p))
         add("foreLocoMae", fmt(fs.get("loco_mae"), 2))
         add("foreZeroShotMae", fmt(fs.get("zero_shot_mae"), 2))
-        add("foreConstMae", fmt(fs.get("constant_mae"), 2))
+        # Constant baseline is exported on the 14 physical passes as \fsPassConstMae (0.46 km/h).
         add("foreGtStd", fmt(fs.get("gt_std_kmh"), 2))
         pc = fs.get("per_camera", {})
         for cam in ("Eufy", "Kasa", "Lorex", "Ring", "Swann"):
@@ -605,29 +602,11 @@ def write_latex_macros(fm: dict[str, Any], out_tex: Path) -> None:
             add("utfprCalRawMed", fmt(cal.get("raw_median_ae_kmh"), 2))
             add("utfprCalRawMape", fmt(cal.get("raw_mape_pct"), 2))
             add("utfprCalRawPninetyfive", fmt(cal.get("raw_p95_kmh"), 2))
-            add("utfprCalNrcMae", fmt(cal.get("nrc_mae_kmh"), 2))
-            add("utfprCalNrcMed", fmt(cal.get("nrc_median_ae_kmh"), 2))
-            add("utfprCalNrcRmse", fmt(cal.get("nrc_rmse_kmh"), 2))
-            add("utfprCalNrcMape", fmt(cal.get("nrc_mape_pct"), 2))
-            add("utfprCalNrcPninetyfive", fmt(cal.get("nrc_p95_kmh"), 2))
-            add("utfprCalPval", fmt_pval(cal.get("wilcoxon_nrc_vs_raw", {}).get("p_value")))
-            add(
-                "utfprCalPctImproved",
-                fmt(cal.get("wilcoxon_nrc_vs_raw", {}).get("pct_improved"), 1),
-            )
+            # Joint OOF (1.34) & LOVO (1.31) UTFPR NRC metrics live in revision_macros.tex.
             add("utfprCarsN", str(cal.get("n_cars", 832)))
             add("utfprCarsRawMae", fmt(cal.get("cars_raw_mae_kmh"), 2))
-            add("utfprCarsNrcMae", fmt(cal.get("cars_nrc_mae_kmh"), 2))
             add("utfprMotosN", str(cal.get("n_motorcycles", 22)))
             add("utfprMotosRawMae", fmt(cal.get("motorcycles_raw_mae_kmh"), 2))
-            add("utfprMotosNrcMae", fmt(cal.get("motorcycles_nrc_mae_kmh"), 2))
-            ln = cal.get("lane_nrc_mae_kmh", {})
-            add("utfprLaneOneMae", fmt(ln.get("1"), 2))
-            add("utfprLaneTwoMae", fmt(ln.get("2"), 2))
-            add("utfprLaneThreeMae", fmt(ln.get("3"), 2))
-            ci = cal.get("nrc_ci95", {}).get("mae_ci95", [None, None])
-            add("utfprCalCiLo", fmt(ci[0], 2))
-            add("utfprCalCiHi", fmt(ci[1], 2))
         if vlm:
             add("utfprVlmRawMae", fmt(vlm.get("raw_mae_kmh"), 2))
             add("utfprVlmRawMed", fmt(vlm.get("raw_median_ae_kmh"), 2))
@@ -965,20 +944,7 @@ def write_revision_macros(exp_dir: Path, out_tex: Path) -> None:
             add("wideOofWoodMae", w5["wood_holdout"]["nrc"]["mae"], ".2f")
             add("wideOofWoodMape", w5["wood_holdout"]["nrc"]["mape_pct"], ".2f")
 
-        e3 = rv.get("exp3_cpe_v1_brno_leakfree", {})
-        if "all_21_sessions" in e3:
-            a21 = e3["all_21_sessions"]
-            add("cpeVoneBrnoRawMae", a21["raw"]["mae"], ".2f")
-            add("cpeVoneBrnoNrcMae", a21["nrc"]["mae"], ".2f")
-            add("cpeVoneBrnoNrcMed", a21["nrc"]["median_ae"], ".2f")
-            add("cpeVoneBrnoNrcPninetyfive", a21["nrc"]["p95_ae"], ".2f")
-            add("cpeVoneBrnoNrcMape", a21["nrc"]["mape_pct"], ".2f")
-        if "split_c_9_sessions" in e3:
-            sc1 = e3["split_c_9_sessions"]
-            add("cpeVoneSplitCNrcMae", sc1["nrc"]["mae"], ".2f")
-            add("cpeVoneSplitCNrcMed", sc1["nrc"]["median_ae"], ".2f")
-            add("cpeVoneSplitCNrcPninetyfive", sc1["nrc"]["p95_ae"], ".2f")
-
+        # Legacy CPE-v1 Brno macros pruned; calibrated Brno uses geometric box-bottom contact.
         e4 = rv.get("exp4_brno_split_c", {})
         if "zero_prior_unsupervised_split_c" in e4:
             z = e4["zero_prior_unsupervised_split_c"]
@@ -988,7 +954,6 @@ def write_revision_macros(exp_dir: Path, out_tex: Path) -> None:
             add("scZpSignedMean", z["signed_mean"], "+.2f")
             add("scZpSignedMed", z["signed_median"], "+.2f")
         for key, pfx in [
-            ("official_split_c_train0to3_cpe_v1", "scOffVone"),
             ("official_split_c_train0to3_cpe_v2", "scOffVtwo"),
             ("five_fold_oof_on_split_c_cpe_v2", "scFiveFold"),
             ("seven_location_lolo_all21", "brnoLoloAll"),
@@ -996,7 +961,6 @@ def write_revision_macros(exp_dir: Path, out_tex: Path) -> None:
         ]:
             if key in e4:
                 d = e4[key]
-                add(f"{pfx}RawMae", d["raw"]["mae"], ".2f")
                 add(f"{pfx}Mae", d["nrc"]["mae"], ".2f")
                 add(f"{pfx}Med", d["nrc"]["median_ae"], ".2f")
                 add(f"{pfx}Pninetyfive", d["nrc"]["p95_ae"], ".2f")
@@ -1062,8 +1026,6 @@ def write_revision_macros(exp_dir: Path, out_tex: Path) -> None:
                 add("fsPassWilcoxonP", fmt_pval(eff["wilcoxon_p"]))
         for dom, pfx in [
             ("vs13", "effVs"),
-            ("utfpr", "effUt"),
-            ("brno", "effBrno"),
             ("rig", "effRig"),
         ]:
             if dom in e5 and "effect" in e5[dom]:
