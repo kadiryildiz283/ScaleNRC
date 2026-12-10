@@ -1,0 +1,37 @@
+# Rust build artifacts
+/rust_engine/target/
+target/
+**/*.rs.bk
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Large external weights & raw datasets (not tracked in Git)
+rust_engine/models/vision/*.onnx
+datasets/
+*.mp4
+*.avi
+*.mkv
+*.mov
+
+# LaTeX build intermediates
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp

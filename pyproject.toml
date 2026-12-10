@@ -1,0 +1,15 @@
+[project]
+name = "scalenrc"
+version = "1.0.0"
+description = "ScaleNRC: Multiplicative Residual Calibration for Real-Time Monocular 3D Speed Estimation"
+readme = "README.md"
+license = { text = "AGPL-3.0-or-later" }
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "S", "N"]
+ignore = ["S101", "S301", "S603", "S607", "N812", "N806", "N803"]

@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use ScaleNRC, the pure-Rust 3D kinematics engine, or the benchtop metrology rig in academic or industrial work, please cite the following manuscript."
+title: "ScaleNRC: Scale-Invariant Multiplicative Residual Calibration for Real-Time Monocular 3D Speed Estimation Across Sensing Regimes"
+type: software
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/kadiryildiz283/ScaleNRC"
+version: 1.0.0
+date-released: "2026-12-10"
+keywords:
+  - monocular-3d-speed-estimation
+  - scale-invariant-residual-calibration
+  - real-time-image-processing
+  - contact-point-geometry
+  - selective-prediction
+  - rust-embedded-vision
+authors:
+  - family-names: "Yıldız"
+    given-names: "Kadir"
+    orcid: "https://orcid.org/0009-0006-6827-3509"
+    affiliation: "Burdur Mehmet Akif Ersoy University, Department of Computer Engineering"
+  - family-names: "Okatan"
+    given-names: "Ersan"
+    orcid: "https://orcid.org/0000-0001-6511-3450"
+    affiliation: "Burdur Mehmet Akif Ersoy University, Department of Computer Technologies and Information Systems"
+preferred-citation:
+  type: article
+  title: "Scale-Invariant Multiplicative Residual Calibration for Real-Time Monocular 3D Speed Estimation Across Sensing Regimes"
+  authors:
+    - family-names: "Yıldız"
+      given-names: "Kadir"
+      orcid: "https://orcid.org/0009-0006-6827-3509"
+    - family-names: "Okatan"
+      given-names: "Ersan"
+      orcid: "https://orcid.org/0000-0001-6511-3450"
+  journal: "Journal of Real-Time Image Processing"
+  year: 2026
+  notes: "Submitted manuscript. DOI and volume/issue metadata will be updated upon publication."

@@ -1,0 +1,228 @@
+{
+  "checkpoint_selection": "none (x_val=None, fixed cosine-annealing budget, zero peeking)",
+  "brno_grouping": "7 physical highway locations (all 3 views left/center/right together)",
+  "folds_5dom": {
+    "vs13": {
+      "fold_0": {
+        "n_groups": 80,
+        "n_tracks": 80,
+        "n_frames": 6798
+      },
+      "fold_1": {
+        "n_groups": 80,
+        "n_tracks": 80,
+        "n_frames": 6776
+      },
+      "fold_2": {
+        "n_groups": 80,
+        "n_tracks": 80,
+        "n_frames": 6744
+      },
+      "fold_3": {
+        "n_groups": 80,
+        "n_tracks": 80,
+        "n_frames": 6671
+      },
+      "fold_4": {
+        "n_groups": 80,
+        "n_tracks": 80,
+        "n_frames": 6683
+      }
+    },
+    "forespeed": {
+      "fold_0": {
+        "n_groups": 3,
+        "n_tracks": 18,
+        "n_frames": 1130,
+        "groups": [
+          "T1P1",
+          "T1P6",
+          "T2P5"
+        ]
+      },
+      "fold_1": {
+        "n_groups": 3,
+        "n_tracks": 23,
+        "n_frames": 3644,
+        "groups": [
+          "T2P1",
+          "T2P7",
+          "T2P8"
+        ]
+      },
+      "fold_2": {
+        "n_groups": 3,
+        "n_tracks": 21,
+        "n_frames": 1388,
+        "groups": [
+          "T1P2",
+          "T1P4",
+          "T2P2"
+        ]
+      },
+      "fold_3": {
+        "n_groups": 3,
+        "n_tracks": 20,
+        "n_frames": 1579,
+        "groups": [
+          "T1P3",
+          "T2P3",
+          "T2P6"
+        ]
+      },
+      "fold_4": {
+        "n_groups": 2,
+        "n_tracks": 10,
+        "n_frames": 1254,
+        "groups": [
+          "T1P5",
+          "T2P4"
+        ]
+      }
+    },
+    "utfpr": {
+      "fold_0": {
+        "n_groups": 1,
+        "n_tracks": 191,
+        "n_frames": 3876,
+        "groups": [
+          "subset02a_video01"
+        ]
+      },
+      "fold_1": {
+        "n_groups": 1,
+        "n_tracks": 149,
+        "n_frames": 2814,
+        "groups": [
+          "subset02a_video02"
+        ]
+      },
+      "fold_2": {
+        "n_groups": 1,
+        "n_tracks": 266,
+        "n_frames": 4932,
+        "groups": [
+          "subset01_video02"
+        ]
+      },
+      "fold_3": {
+        "n_groups": 1,
+        "n_tracks": 105,
+        "n_frames": 1967,
+        "groups": [
+          "subset01_video01"
+        ]
+      },
+      "fold_4": {
+        "n_groups": 1,
+        "n_tracks": 143,
+        "n_frames": 2546,
+        "groups": [
+          "subset01_video04"
+        ]
+      }
+    },
+    "brno": {
+      "fold_0": {
+        "n_groups": 2,
+        "n_tracks": 6080,
+        "n_frames": 103562,
+        "groups": [
+          "session0",
+          "session5"
+        ],
+        "camera_views": [
+          "session0_center",
+          "session0_left",
+          "session0_right",
+          "session5_center",
+          "session5_left",
+          "session5_right"
+        ]
+      },
+      "fold_1": {
+        "n_groups": 2,
+        "n_tracks": 6440,
+        "n_frames": 198057,
+        "groups": [
+          "session1",
+          "session6"
+        ],
+        "camera_views": [
+          "session1_center",
+          "session1_left",
+          "session1_right",
+          "session6_center",
+          "session6_left",
+          "session6_right"
+        ]
+      },
+      "fold_2": {
+        "n_groups": 1,
+        "n_tracks": 3975,
+        "n_frames": 59850,
+        "groups": [
+          "session2"
+        ],
+        "camera_views": [
+          "session2_center",
+          "session2_left",
+          "session2_right"
+        ]
+      },
+      "fold_3": {
+        "n_groups": 1,
+        "n_tracks": 579,
+        "n_frames": 14551,
+        "groups": [
+          "session3"
+        ],
+        "camera_views": [
+          "session3_center",
+          "session3_left",
+          "session3_right"
+        ]
+      },
+      "fold_4": {
+        "n_groups": 1,
+        "n_tracks": 3479,
+        "n_frames": 54902,
+        "groups": [
+          "session4"
+        ],
+        "camera_views": [
+          "session4_center",
+          "session4_left",
+          "session4_right"
+        ]
+      }
+    },
+    "rig": {
+      "fold_0": {
+        "n_groups": 3,
+        "n_tracks": 3,
+        "n_frames": 2881
+      },
+      "fold_1": {
+        "n_groups": 3,
+        "n_tracks": 3,
+        "n_frames": 2239
+      },
+      "fold_2": {
+        "n_groups": 3,
+        "n_tracks": 3,
+        "n_frames": 462
+      },
+      "fold_3": {
+        "n_groups": 3,
+        "n_tracks": 3,
+        "n_frames": 584
+      },
+      "fold_4": {
+        "n_groups": 2,
+        "n_tracks": 2,
+        "n_frames": 280
+      }
+    }
+  }
+}
