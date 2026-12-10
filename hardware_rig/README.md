@@ -47,7 +47,8 @@ pio device monitor -b 115200
 
 ## Processed Level-1 Telemetry Data (`data/`)
 
-To support direct reproducibility of Level-1 benchtop metrology without redistributing raw multi-gigabyte video captures, `data/` provides:
-- `data/passes/black_bg/` (19 passes covering `5–120 mm/s`, including the `80–120 mm/s` stepper saturation audit)
-- `data/passes/wood_bg/` (11 held-out natural wood background passes across `5–70 mm/s`)
-- `data/rig_audit_summary.json` (CAD-plateau, stroke-repeatability, and saturation summary metrics)
+To support direct reproducibility of Level-1 benchtop metrology without redistributing raw multi-gigabyte video captures, `data/` provides 30 processed optical-telemetry passes:
+- `data/passes/black_bg_20_70mms/` (14 matte-black linear passes covering `20–70 mm/s`)
+- `data/passes/slow_5_7mms/` (2 ultra-low-speed passes covering `5.0–7.5 mm/s`)
+- `data/passes/wood_bg_holdout_20_70mms/` (14 held-out natural-wood background passes covering `20–70 mm/s`)
+- `data/rig_audit_summary.json` (CAD-plateau, stroke-repeatability, and `80–120 mm/s` saturation audit summary)
