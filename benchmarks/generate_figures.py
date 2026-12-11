@@ -396,6 +396,8 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
         cpe_pt: tuple[float, float] | None = None,
         label_below: bool = False,
         fontsize: float = 6.5,
+        label_dx: float = 0.0,
+        label_dy: float = 0.0,
     ) -> None:
         x, y, w, h = bx
         rect = patches.Rectangle((x, y), w, h, lw=1.5, edgecolor=color, facecolor="none")
@@ -403,9 +405,9 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
         cx, cy = cpe_pt if cpe_pt else (x + w / 2.0, y + h)
         ax.plot(cx, cy, marker="+", ms=7.0, mew=1.6, color="#FACC15")
         if label:
-            ly = (y + h + 34) if label_below else max(y - 14, 28)
+            ly = ((y + h + 34) if label_below else max(y - 14, 28)) + label_dy
             ax.text(
-                x,
+                x + label_dx,
                 ly,
                 label,
                 fontsize=fontsize,
@@ -504,6 +506,12 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
         gt_k = r.get("gt_kmh")
         is_fg = bw > 140
         lbl = f"{gt_k:.1f} km/h" if (gt_k and is_fg) else (f"{gt_k:.1f}" if gt_k else "Car")
+        # Separate adjacent distant highway badges (idx 1: 74.4, idx 2: 86.6)
+        dx, dy = 0.0, 0.0
+        if idx_b == 1:
+            dx, dy = -68.0, -34.0
+        elif idx_b == 2:
+            dx, dy = 22.0, -8.0
         _draw_box_and_cpe(
             ax5,
             [x0, y0, bw, bh],
@@ -512,6 +520,8 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
             cpe_pt=(u_star, v_star),
             label_below=(not is_fg and idx_b == 0),
             fontsize=6.6 if is_fg else 5.9,
+            label_dx=dx,
+            label_dy=dy,
         )
     ax5.set_title("(e) Level 5: BrnoCompSpeed Highway (21 Cams, km/h)", fontsize=8.3)
     ax5.axis("off")
