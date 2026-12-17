@@ -1,0 +1,72 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.25cm]{geometry}
+\linespread{0.94}
+\renewcommand{\labelitemi}{$\bullet$}
+\DeclareFontFamily{OT1}{cmr}{}
+\DeclareFontShape{OT1}{cmr}{bx}{sc}{<-> ssub * cmr/bx/n}{}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,urlcolor=blue!55!black,linkcolor=blue!55!black]{hyperref}
+\hypersetup{
+  pdftitle={Cover Letter - Journal of Real-Time Image Processing},
+  pdfauthor={Kadir Yildiz, Ersan Okatan}
+}
+
+\IfFileExists{metrics_macros.tex}{\input{metrics_macros.tex}}{}
+\IfFileExists{revision_macros.tex}{\input{revision_macros.tex}}{}
+\providecommand{\arFullGeoMape}{2.75}
+\providecommand{\rustYoloNFullEtoEFps}{35.1}
+\providecommand{\rustYoloNFullEtoEPninetyfiveMs}{30.1}
+\providecommand{\rustYoloNEdgeEtoEFps}{16.8}
+\providecommand{\gpuCudaSEtoEFps}{118.7}
+\providecommand{\gpuCudaNEtoEFps}{116.7}
+\providecommand{\geoCpuMeanSec}{1.26}
+\providecommand{\wideLodoBrnoMae}{1.07}
+\providecommand{\wideLodoBrnoMed}{0.90}
+\providecommand{\wideLodoUtMae}{4.36}
+\providecommand{\scFiveFoldMae}{1.44}
+\providecommand{\scFiveFoldMed}{1.26}
+\providecommand{\fsPassNrcMae}{1.49}
+\providecommand{\lcVsFiftyMae}{1.84}
+\providecommand{\lcBrnoFiftyMae}{0.55}
+
+\begin{document}
+\thispagestyle{empty}
+\sloppy
+
+\noindent \textbf{Editorial Office}\\
+\textit{Journal of Real-Time Image Processing} (Springer Nature)
+
+\vspace{0.18cm}
+\noindent \textbf{Subject:} Submission of Original Research Manuscript --- ``ScaleNRC: Multiplicative Residual Calibration for Real-Time Monocular 3D Speed Estimation''
+
+\vspace{0.16cm}
+\noindent Dear Editor-in-Chief and Associate Editors,
+
+\vspace{0.12cm}
+We are pleased to submit our original research manuscript entitled \textit{``ScaleNRC: Multiplicative Residual Calibration for Real-Time Monocular 3D Speed Estimation''} for consideration in the \textit{Journal of Real-Time Image Processing} (subscription/hybrid publishing model). The manuscript strictly follows JRTIP's double-column \texttt{[iicol]} format within the 12-page limit, accompanied by Online Resource~1 (\texttt{ESM\_1.pdf}) containing verbatim prompts, complete fixed physical constants, extended ablations, fold manifests, and per-regime diagnostics.
+
+\vspace{0.18cm}
+\noindent \textbf{Fit with JRTIP and Scientific Focus:}
+Real-time vision-based traffic perception and vehicle speed estimation are core topics in JRTIP, exemplified recently by Macko, Gajdo\v{s}ech, and Kocur (JRTIP 2025, 22(3):123), An et al.\ (JRTIP 2026, 23(1):35), Luo et al.\ (JRTIP 2024, 21(2):24), and Gholami et al.\ (JRTIP 2023, 20(4):63). Rather than focusing solely on multi-lane highway 3D-box detectors, our manuscript centers on a focused algorithmic and systems contribution: \textbf{multiplicative log-speed residual calibration (\textsc{ScaleNRC})} integrated into a zero-C++-dependency \textbf{pure-Rust contact-point dual-depth 3D kinematics engine} that spans an $8{,}000\times$ velocity range ($5\,\text{mm/s}$ to $144\,\text{km/h}$, $>21{,}000$ evaluated passes/view observations across 7 physical highway bridges). Specifically, we contribute:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textbf{Multi-Platform Real-Time 1080p Execution Including Embedded ARM64 and Device Power Telemetry (Zero VLM Calls in Phase~2):} Running pure-Rust neural inference (\texttt{tract-onnx} v0.23.9, zero C++ ML runtime dependency) with external FFmpeg decoding and lightweight \textsc{YOLO26n}, our x86 real-time loop requires no vision-language calls or GPU, sustaining \textbf{\rustYoloNFullEtoEFps$\,\text{FPS}$} on 24 CPU threads (clip-level $P_{95}=\rustYoloNFullEtoEPninetyfiveMs\,\text{ms}$) and \textbf{\rustYoloNEdgeEtoEFps$\,\text{FPS}$} on 4 edge-pinned x86 threads (\ortRyzenNFourFps$\,\text{FPS}$ in ORT CPU). On physical embedded \textbf{Raspberry~Pi~5 ARM64} (4$\times$ Cortex-A76), \textsc{ORT ARM64} \textsc{YOLO26n} paired with our \rpiDownMs$\,\text{ms}$ \textsc{ORT ARM64} 3D/\textsc{ScaleNRC} core sustains \textbf{\rpiYoloNEtoEFps$\,\text{FPS}$} at \textbf{\rpiYoloNPowerW$\,\text{W}$} board PMIC power (\rpiYoloNRssGb$\,\text{GB}$ RSS), while RTX~5090 CUDA reaches \textbf{\gpuCudaNEtoEFps--\gpuCudaSEtoEFps$\,\text{FPS}$} ($0.0\%$ per-frame miss). Optional Phase~1 GPU-less \textsc{GeoCalib} runs in \geoCpuMeanSec$\,\text{s}$ on 4 x86 threads (\rpiGeoSec$\,\text{s}$ at \rpiGeoPowerW$\,\text{W}$ on Raspberry~Pi~5).
+    \item \textbf{Multiplicative Residual Calibration, Strong Tabular/Additive/MLP Baselines, and 7-Bridge Highway Validation:} Evaluated via group-wise out-of-fold cross-validation without validation-fold peeking over 24 physics-normalized features (17 dimensionless ratios, 7 unit-referenced log-scale descriptors with explicit zero-speed $\varepsilon$-guards), our multiplicative family reduces six-metric geometric-mean MAPE from \arRawGeoSixMape\% (raw physics) to \arNoPriorGeoSixMape\%--\arWideGeoSixMape\% ($1.90\%$--$2.06\%$ vs.\ $3.34\%$ raw/additive excluding \textsc{ForeSpeed}), outperforms classical log/per-domain, additive, \textsc{Log-GBDT} (\arGbdtGeoSixMape\%), and \textsc{Plain Log-MLP} (\arPlainMlpGeoSixMape\%) baselines, and transfers to the unseen ESP32 rail without degrading raw accuracy (\rigLodoBaseRawMae{}$\to$\rigLodoBaseMae$\,\text{mm/s}$). On calibrated \textsc{BrnoCompSpeed} (7 physical bridges, 21 synchronized views, zero neural CPE), the wide-prior zero-label calibrator achieves \wideLodoBrnoMae/\wideLodoBrnoMed$\,\text{km/h}$ vs.\ \brnoCpeTwoRawMae$\,\text{km/h}$ raw physics (7-bridge cluster-bootstrap 95\% CI $[0.93, 1.68]\,\text{km/h}$; official Split~C \scOffVtwoMae{} vs.\ \brnoScRawMae{} raw; calibration-free \scZpMae$\,\text{km/h}$), 7-bridge LOLO reaches \brnoLoloScMae/\brnoLoloScMed{} on Split~C, and $K=5$ to $50$ passes/camera reduce Split~C error from \lcBrnoFiveMae{} to \lcBrnoFiftyMae$\,\text{km/h}$.
+    \item \textbf{Rigorous Baselines Against Metric Monocular Depth and Fixed-Optical Priors:} We benchmark directly against zero-shot \textsc{Depth Anything~V2 Metric Outdoor} and \textsc{Apple Depth Pro} on identical \textsc{YOLO26s} trajectories ($n=24/24$ \textsc{VS13}, $n=15/15$ \textsc{ForeSpeed}), separate calibration-free raw physics ($K=0$: \vsVlmRawMae$\,\text{km/h}$ on \textsc{VS13}) from in-domain OOF calibration, and audit Phase~1 VLM bootstrapping via fixed-$65^\circ$, stochastic-decoding, and digital-zoom stress tests.
+    \item \textbf{Transparent Leak-Free Auditing and Selective Abstention:} Every neural metric is strictly out-of-fold by physical unit with effect sizes (Cohen's $d_z$, rank-biserial $r$), bootstrap CIs, Risk-Coverage curves, \textsc{BrnoCompSpeed} $25\,\text{FPS}$ vs.\ $12.5\,\text{FPS}$ and recall-parity audits, and explicit disclosure of the \textsc{ForeSpeed} \fsPassConstMae$\,\text{km/h}$ constant-speed baseline.
+\end{enumerate}
+
+\vspace{0.16cm}
+\noindent \textbf{Declarations:}
+This manuscript is original, has not been published previously, and is not under consideration elsewhere. All authors have approved the manuscript and its submission. The complete pure-Rust inference engine, pre-trained ONNX models, Python training/benchmarking suite, 3D CAD rig models, ESP32 firmware, and Level-1 benchtop rail telemetry CSVs are openly available at \url{https://github.com/kadiryildiz283/ScaleNRC} (raw multi-GB Level-1 rail video captures are available from the corresponding author upon request).
+
+\vspace{0.22cm}
+\noindent Sincerely,\\[0.18cm]
+\textbf{Kadir Y{\i}ld{\i}z} (Corresponding Author, \texttt{dev@kadiryildiz.com.tr}, ORCID: 0009-0006-6827-3509)\\
+Burdur Mehmet Akif Ersoy University, Graduate School of Natural and Applied Sciences,\\
+Department of Computer Engineering, Burdur, 15030, T{\"u}rkiye\\[0.12cm]
+\textbf{Ersan Okatan} (\texttt{ersanokatan@mehmetakif.edu.tr}, ORCID: 0000-0001-6511-3450)\\
+Burdur Mehmet Akif Ersoy University, G{\"o}lhisar School of Applied Sciences,\\
+Department of Computer Technologies and Information Systems, Burdur, 15400, T{\"u}rkiye
+
+\end{document}
