@@ -14,6 +14,7 @@ __pycache__/
 
 # Large external weights & raw datasets (not tracked in Git)
 rust_engine/models/vision/*.onnx
+rust_engine/models/active/vision/*.onnx
 datasets/
 *.mp4
 *.avi

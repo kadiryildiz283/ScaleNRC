@@ -425,8 +425,11 @@ mod tests {
     }
 
     #[test]
-    fn test_infer_eufy_pass() {
-        let sample_path = Path::new("/home/kadir/.gemini/antigravity-cli/brain/44795d87-e25e-46c2-9351-32f75b9490bd/eufy_pass.jpeg");
+    fn test_infer_sample_image_if_provided() {
+        let Ok(sample_env) = std::env::var("SCALENRC_TEST_IMAGE") else {
+            return;
+        };
+        let sample_path = Path::new(&sample_env);
         if !sample_path.exists() {
             return;
         }
@@ -437,10 +440,6 @@ mod tests {
         let model = load_yolo_model(&model_path).unwrap();
         let img = image::open(sample_path).unwrap().to_rgb8();
         let results = infer_frame_all(&model, &img, 0.25, &[2, 5, 7]).unwrap();
-        println!("test_infer_eufy_pass tespit sayısı: {}", results.len());
-        for (i, (conf, bbox, cls)) in results.iter().enumerate() {
-            println!("  [{}] cls={}, conf={:.3}, bbox={:?}, cx={}, cy={}", i, cls, conf, bbox, bbox[0] + bbox[2]/2, bbox[1] + bbox[3]/2);
-        }
-        assert!(!results.is_empty(), "En az bir araç tespit edilmeli");
+        assert!(!results.is_empty(), "Expected at least one vehicle detection");
     }
 }

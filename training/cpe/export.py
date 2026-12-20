@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -93,7 +93,7 @@ def export_model(
         "normalization_baked": True,
         "sigma_scale": float(torch.exp(model.log_sigma_scale).item()),
         "onnx_torch_max_abs_diff": max_diff,
-        "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         **extra_meta,
     }
     meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False))

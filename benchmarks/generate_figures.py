@@ -162,7 +162,7 @@ def generate_fig1_architecture(fm: dict[str, Any], out_dir: Path) -> None:
         down_ms, _down_fps, kal_us, nrc_us = 0.27, 3753, 0.30, 14.0
     nrc_kb = fm.get("nrc_suite", {}).get("onnx_size_kb", 460.5)
 
-    fig, ax = plt.subplots(figsize=(11.0, 3.65))
+    fig, ax = plt.subplots(figsize=(11.2, 3.60))
     ax.set_xlim(0, 1.0)
     ax.set_ylim(0, 1.0)
     ax.axis("off")
@@ -183,7 +183,7 @@ def generate_fig1_architecture(fm: dict[str, Any], out_dir: Path) -> None:
         0.026,
         0.935,
         r"Phase 1 ($t = 0$, One-Shot Scene Bootstrap: Amortized Outside Per-Frame Loop)",
-        fontsize=8.7,
+        fontsize=9.0,
         fontweight="bold",
         color=PALETTE["blue"],
     )
@@ -254,9 +254,9 @@ def generate_fig1_architecture(fm: dict[str, Any], out_dir: Path) -> None:
     ax.text(
         0.026,
         0.506,
-        rf"Phase 2 ($t > 0$, Pure-Rust Real-Time Engine: 35.1 FPS 1080p CPU w/ YOLO26n; "
+        rf"Phase 2 ($t > 0$, Pure-Rust Engine: 35.1 FPS 1080p CPU w/ YOLO26n; "
         rf"Downstream 3D = {down_ms:.2f} ms/frame)",
-        fontsize=8.6,
+        fontsize=9.0,
         fontweight="bold",
         color="#047857",
     )
@@ -380,8 +380,8 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
 
     from PIL import Image, ImageFilter
 
-    fig = plt.figure(figsize=(11.6, 3.95))
-    gs = fig.add_gridspec(2, 6, hspace=0.18, wspace=0.10)
+    fig = plt.figure(figsize=(10.6, 3.60))
+    gs = fig.add_gridspec(2, 6, hspace=0.22, wspace=0.10)
     ax1 = fig.add_subplot(gs[0, 0:2])
     ax2 = fig.add_subplot(gs[0, 2:4])
     ax3 = fig.add_subplot(gs[0, 4:6])
@@ -395,7 +395,7 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
         label: str | None = None,
         cpe_pt: tuple[float, float] | None = None,
         label_below: bool = False,
-        fontsize: float = 6.5,
+        fontsize: float = 7.5,
         label_dx: float = 0.0,
         label_dy: float = 0.0,
     ) -> None:
@@ -449,12 +449,12 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
         ow1 * 0.03,
         oh1 * 0.11,
         "Measured: 41.2 mm/s (χ² lock)",
-        fontsize=6.8,
+        fontsize=7.6,
         fontweight="bold",
         color="white",
         bbox={"facecolor": "#009E73", "alpha": 0.92, "pad": 2.0, "edgecolor": "none"},
     )
-    ax1.set_title("(a) Level 1: ESP32 Linear Rail (5–70 mm/s)", fontsize=8.3)
+    ax1.set_title("(a) L1: ESP32 Rail (5–70 mm/s)", fontsize=8.8)
     ax1.axis("off")
 
     # Panel (b): Level 2 VS13
@@ -462,7 +462,7 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
     j2 = json.loads((qdir / "level2_vs13.json").read_text(encoding="utf-8"))
     if j2.get("det", {}).get("bbox"):
         _draw_box_and_cpe(ax2, j2["det"]["bbox"], "#00A878", f"Car | GT {j2['gt_kmh']:.0f} km/h")
-    ax2.set_title("(b) Level 2: VS13 Roadside (30–105 km/h)", fontsize=8.3)
+    ax2.set_title("(b) L2: VS13 Roadside (30–105 km/h)", fontsize=8.8)
     ax2.axis("off")
 
     # Panel (c): Level 3 ForeSpeed CCTV
@@ -472,7 +472,7 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
         _draw_box_and_cpe(
             ax3, j3["det"]["bbox"], "#0284C7", f"Broadside CCTV | GT {j3['gt_kmh']:.1f} km/h"
         )
-    ax3.set_title("(c) Level 3: ForeSpeed Wide CCTV (~97° HFOV)", fontsize=8.3)
+    ax3.set_title("(c) L3: ForeSpeed CCTV (~97° HFOV)", fontsize=8.8)
     ax3.axis("off")
 
     # Panel (d): Level 4 UTFPR Multi-Lane (with privacy blur on visible plate on white van)
@@ -488,7 +488,7 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
         col = "#EA580C" if cid == 3 else "#16A34A"
         lbl = "Moto" if cid == 3 else "Car"
         _draw_box_and_cpe(ax4, d["bbox"], col, lbl)
-    ax4.set_title("(d) Level 4: UTFPR 3-Lane Urban (Cars + Motorcycles)", fontsize=8.3)
+    ax4.set_title("(d) L4: UTFPR 3-Lane Urban (Cars + Motos)", fontsize=8.8)
     ax4.axis("off")
 
     # Panel (e): Level 5 BrnoCompSpeed Highway (consistent 1-decimal speed labels)
@@ -519,11 +519,11 @@ def generate_fig2_qualitative_5level(exp_dir: Path, out_dir: Path) -> None:
             lbl,
             cpe_pt=(u_star, v_star),
             label_below=(not is_fg and idx_b == 0),
-            fontsize=6.6 if is_fg else 5.9,
+            fontsize=7.4 if is_fg else 6.6,
             label_dx=dx,
             label_dy=dy,
         )
-    ax5.set_title("(e) Level 5: BrnoCompSpeed Highway (21 Cams, km/h)", fontsize=8.3)
+    ax5.set_title("(e) L5: BrnoCompSpeed Highway (21 Cams)", fontsize=8.8)
     ax5.axis("off")
 
     save_fig(fig, out_dir, "Fig2", pdf_dpi=200)
@@ -542,7 +542,7 @@ def generate_fig3_cross_scale_arena(exp_dir: Path, fm: dict[str, Any], out_dir: 
     ar = fm["model_arena"]
 
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(10.6, 2.85), gridspec_kw={"width_ratios": [0.95, 1.15]}
+        1, 2, figsize=(9.6, 2.52), gridspec_kw={"width_ratios": [0.92, 1.22]}
     )
 
     # Panel (a): Benchtop linearity & hardware saturation
@@ -586,18 +586,18 @@ def generate_fig3_cross_scale_arena(exp_dir: Path, fm: dict[str, Any], out_dir: 
     ax1.annotate(
         f"ESP32 tick ceiling\n({sat_mean:.2f} mm/s)",
         xy=(100, sat_mean),
-        xytext=(72, 38.0),
-        fontsize=7.5,
+        xytext=(66, 36.0),
+        fontsize=8.0,
         color=PALETTE["vermilion"],
         fontweight="bold",
         arrowprops={"arrowstyle": "->", "color": PALETTE["vermilion"], "lw": 1.15},
     )
-    ax1.set_xlabel("Commanded Stepper Velocity (mm/s)")
-    ax1.set_ylabel("Measured Optical Velocity (mm/s)")
-    ax1.set_title("(a) Level-1 Benchtop Linearity & Actuator Ceiling")
+    ax1.set_xlabel("Commanded Stepper Velocity (mm/s)", fontsize=9.5)
+    ax1.set_ylabel("Measured Optical Velocity (mm/s)", fontsize=9.5)
+    ax1.set_title("(a) Level-1 Benchtop Linearity & Ceiling", fontsize=10.0)
     ax1.set_xlim(0, 125)
     ax1.set_ylim(0, 125)
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=7.0)
+    ax1.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=7.4)
 
     # Panel (b): True 5-Regime Cross-Scale Model Arena (incl. ForeSpeed, UTFPR & Wide-Prior)
     micro_kb = fm.get("nrc_suite", {}).get("micro_onnx_size_kb", 45.3)
@@ -651,7 +651,7 @@ def generate_fig3_cross_scale_arena(exp_dir: Path, fm: dict[str, Any], out_dir: 
         hatch="///",
         edgecolor="white",
         lw=0.35,
-        label="Brno v3",
+        label="Brno",
     )
     ax2.bar(
         x + 2.0 * w,
@@ -666,21 +666,21 @@ def generate_fig3_cross_scale_arena(exp_dir: Path, fm: dict[str, Any], out_dir: 
     if any(g > 0 for g in geo_m):
         ax2.plot(x, geo_m, "-D", color="#0F172A", lw=1.35, ms=4.5, zorder=6, label="5-Reg. GeoMean")
     ax2.set_xticks(x)
-    ax2.set_xticklabels([lbl for _, lbl in m_items], fontsize=8.0)
+    ax2.set_xticklabels([lbl for _, lbl in m_items], fontsize=7.6)
     ax2.set_yscale("log")
-    ax2.set_ylim(0.8, 75.0)
-    ax2.set_ylabel("OOF MAPE across 5 Regimes (%, log)", fontsize=9.8)
-    ax2.set_title("(b) Cross-Scale 5-Regime Model Arena (8,000x Span)", fontsize=10.8)
-    ax2.legend(loc="upper right", frameon=True, framealpha=0.95, fontsize=7.6, ncol=3)
+    ax2.set_ylim(0.8, 130.0)
+    ax2.set_ylabel("OOF MAPE (%, log)", fontsize=9.5)
+    ax2.set_title("(b) Cross-Scale 5-Regime Arena (8,000x Span)", fontsize=10.0)
+    ax2.legend(loc="upper right", frameon=True, framealpha=0.95, fontsize=7.4, ncol=3)
 
-    fig.tight_layout(w_pad=1.8)
+    fig.tight_layout(w_pad=2.0)
     save_fig(fig, out_dir, "Fig3")
 
 
 def generate_fig4_lovo_and_forespeed(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> None:
     """Fig4: (a) VS13 13-Vehicle LOVO + (b) Few-Shot Target-Camera Calibration Learning Curves."""
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(10.8, 3.05), gridspec_kw={"width_ratios": [1.0, 1.15]}
+        1, 2, figsize=(9.6, 2.70), gridspec_kw={"width_ratios": [1.0, 1.15]}
     )
 
     # Panel (a): VS13 13-Vehicle LOVO
@@ -711,11 +711,11 @@ def generate_fig4_lovo_and_forespeed(exp_dir: Path, fm: dict[str, Any], out_dir:
         lovo_mean, color=PALETTE["green"], ls=":", lw=1.3, label=f"LOVO Mean ({lovo_mean:.2f} km/h)"
     )
     ax1.set_yticks(y)
-    ax1.set_yticklabels([veh_pretty.get(k, k) for k in vehs], fontsize=8.6)
-    ax1.set_xlim(0, max(v_raw + v_nrc) * 1.24)
-    ax1.set_xlabel("MAE (km/h)", fontsize=10.0)
-    ax1.set_title("(a) VS13 Leave-One-Vehicle-Out (13 Vehicles)", fontsize=10.8)
-    ax1.legend(loc="lower right", frameon=True, framealpha=0.95, fontsize=7.6)
+    ax1.set_yticklabels([veh_pretty.get(k, k) for k in vehs], fontsize=8.3)
+    ax1.set_xlim(0, max(v_raw + v_nrc) * 1.28)
+    ax1.set_xlabel("MAE (km/h)", fontsize=9.5)
+    ax1.set_title("(a) VS13 Leave-One-Vehicle-Out (13 Cars)", fontsize=9.9)
+    ax1.legend(loc="lower right", frameon=True, framealpha=0.95, fontsize=7.3)
 
     # Panel (b): Few-Shot Target-Camera Calibration Learning Curves (else ForeSpeed)
     rev_p = exp_dir / "jrtip_rev_nrc_results.json"
@@ -750,12 +750,12 @@ def generate_fig4_lovo_and_forespeed(exp_dir: Path, fm: dict[str, Any], out_dir:
                 if raw_v is not None:
                     ax2.axhline(raw_v, color=col, ls="--", lw=0.95, alpha=0.65)
         ax2.set_xticks(x_idx)
-        ax2.set_xticklabels([str(k) for k in ks_grid], fontsize=9.4)
-        ax2.set_xlabel("Labeled Calibration Passes per Target Camera / Domain ($K$)", fontsize=10.0)
-        ax2.set_ylabel("Target-Camera OOF MAE (km/h)", fontsize=10.0)
-        ax2.set_title("(b) Few-Shot Target-Camera Calibration Curves (3 Seeds)", fontsize=10.8)
+        ax2.set_xticklabels([str(k) for k in ks_grid], fontsize=9.2)
+        ax2.set_xlabel("Labeled Calibration Passes per Target Camera / Domain ($K$)", fontsize=9.4)
+        ax2.set_ylabel("OOF MAE (km/h)", fontsize=9.5)
+        ax2.set_title("(b) Few-Shot Target-Camera Calibration (3 Seeds)", fontsize=9.9)
         ax2.set_ylim(0.0, 21.0)
-        ax2.legend(loc="upper right", frameon=True, framealpha=0.94, fontsize=8.2)
+        ax2.legend(loc="upper right", frameon=True, framealpha=0.94, fontsize=7.9)
     else:
         fs = fm["forespeed_summary"]
         va_fs = fm.get("vlm_bootstrap_ablation", {}).get("forespeed", {})
@@ -798,13 +798,13 @@ def generate_fig4_lovo_and_forespeed(exp_dir: Path, fm: dict[str, Any], out_dir:
                 fontweight="bold",
             )
 
-    fig.tight_layout(w_pad=1.8)
+    fig.tight_layout(w_pad=2.2)
     save_fig(fig, out_dir, "Fig4")
 
 
 def generate_fig5_risk_coverage(fm: dict[str, Any], out_dir: Path) -> None:
     """Fig5: Single-column Selective Risk-Coverage Curves (no embedded plot title)."""
-    fig, ax = plt.subplots(figsize=(5.3, 2.75))
+    fig, ax = plt.subplots(figsize=(4.8, 2.38))
     brno_n_lbl = fm.get("brno_summary", {}).get("oof_5fold", {}).get("n_videos", 20553)
     series_cfg = [
         (
@@ -828,16 +828,17 @@ def generate_fig5_risk_coverage(fm: dict[str, Any], out_dir: Path) -> None:
         if mae:
             ymax = max(ymax, max(mae) * 1.32)
         ax.plot(cov, mae, f"-{marker}", lw=1.8, ms=4.5, color=color, label=label)
-    ax.set_xlabel("Coverage (% of Accepted Vehicles / Videos)", fontsize=10.5)
-    ax.set_ylabel("Selective Risk: OOF MAE (km/h)", fontsize=10.5)
+    ax.set_xlabel("Coverage (% of Accepted Vehicles / Videos)", fontsize=9.6)
+    ax.set_ylabel("Selective Risk: OOF MAE (km/h)", fontsize=9.6)
     ax.set_xlim(47, 103)
-    ax.set_ylim(0.5, 5.85)
+    ax.set_ylim(0.5, 6.20)
     ax.legend(
         loc="center right",
-        bbox_to_anchor=(0.99, 0.545),
+        bbox_to_anchor=(0.99, 0.56),
         frameon=True,
         framealpha=0.96,
-        fontsize=7.0,
+        fontsize=6.9,
+        labelspacing=0.28,
         ncol=1,
     )
     fig.tight_layout()
@@ -860,10 +861,10 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
         return
 
     fig, (ax, ax_b) = plt.subplots(
-        1, 2, figsize=(10.8, 3.22), gridspec_kw={"width_ratios": [1.18, 1.0]}
+        1, 2, figsize=(10.2, 3.02), gridspec_kw={"width_ratios": [1.18, 1.0]}
     )
 
-    # Panel (a): Multi-platform End-to-End 1080p FPS (CPU 4T/24T, GPU, Metric Depth)
+    # Panel (a): Multi-platform End-to-End 1080p FPS (CPU 4-thr./24-thr., GPU, Metric Depth)
     plat_bars: list[tuple[str, float, str]] = []
     # Metric depth baselines if present
     md_p = exp_dir / "metric_depth_baselines.json"
@@ -890,7 +891,7 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
                     (f"RPi 5 ORT ARM64\n(YOLO26n, {pwr:.1f}W)", ss_fps, PALETTE["vermilion"])
                 )
 
-    # Pure-Rust 4T edge & 24T profiles
+    # Pure-Rust 4-thr. edge & 24-thr. profiles
     def _load_e2e(dname: str) -> float | None:
         p = exp_dir / dname / "timing_summary.json"
         return float(json.loads(p.read_text())["weighted_end_to_end_fps"]) if p.exists() else None
@@ -900,12 +901,12 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
     r_n24 = _load_e2e("vs13_sub26_yolo26n_24t")
     r_s24 = records[-1][1]["weighted_end_to_end_fps"]
     if r_s4:
-        plat_bars.append(("Rust YOLO26s\n(4T Edge CPU)", r_s4, PALETTE["orange"]))
-    plat_bars.append(("Rust YOLO26s\n(24T CPU)", r_s24, PALETTE["sky"]))
+        plat_bars.append(("Pure-Rust YOLO26s\n(4-thr. CPU)", r_s4, PALETTE["orange"]))
+    plat_bars.append(("Pure-Rust YOLO26s\n(24-thr. CPU)", r_s24, PALETTE["sky"]))
     if r_n4:
-        plat_bars.append(("Rust YOLO26n\n(4T Edge CPU)", r_n4, PALETTE["orange"]))
+        plat_bars.append(("Pure-Rust YOLO26n\n(4-thr. CPU)", r_n4, PALETTE["orange"]))
     if r_n24:
-        plat_bars.append(("Rust YOLO26n\n(24T CPU)", r_n24, PALETTE["green"]))
+        plat_bars.append(("Pure-Rust YOLO26n\n(24-thr. CPU)", r_n24, PALETTE["green"]))
 
     # GPU CUDA from srv01
     srv_p = exp_dir / "rt_bench_srv01_gpu_cpu.json"
@@ -932,13 +933,13 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
     ax.axvline(30.0, color=PALETTE["vermilion"], ls="--", lw=1.3, label="30 FPS Real-Time")
     ax.set_xscale("log")
     ax.set_yticks(yp)
-    ax.set_yticklabels([b[0] for b in plat_bars], fontsize=8.5)
+    ax.set_yticklabels([b[0] for b in plat_bars], fontsize=8.0, linespacing=0.96)
     ax.invert_yaxis()
-    ax.set_xlim(1.0, max(vals_fps) * 4.4)
-    ax.set_xlabel("End-to-End 1080p Throughput (FPS, log scale)", fontsize=10.0)
-    ax.set_title("(a) End-to-End 1080p Throughput (Decode + Det. + 3D Engine)", fontsize=10.6)
+    ax.set_xlim(1.0, max(vals_fps) * 9.0)
+    ax.set_xlabel("End-to-End 1080p Throughput (FPS, log)", fontsize=9.5)
+    ax.set_title("(a) End-to-End 1080p Throughput (FPS)", fontsize=10.0)
     ax.legend(
-        loc="center right", bbox_to_anchor=(0.99, 0.49), fontsize=8.2, frameon=True, framealpha=0.96
+        loc="center right", bbox_to_anchor=(0.99, 0.44), fontsize=7.6, frameon=True, framealpha=0.96
     )
     for bar, v in zip(bars_p, vals_fps, strict=True):
         ax.text(
@@ -946,11 +947,11 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
             bar.get_y() + bar.get_height() / 2,
             f"{v:.1f} FPS",
             va="center",
-            fontsize=8.4,
+            fontsize=8.0,
             fontweight="bold",
         )
 
-    # Panel (b): Log-scale module latency waterfall at 24T (YOLO26n vs YOLO26s)
+    # Panel (b): Log-scale module latency waterfall at 24 threads (YOLO26n vs YOLO26s)
     d24 = records[-1][1]
     nrc_kb = fm.get("nrc_suite", {}).get("onnx_size_kb", 460.5)
     down_ms = (
@@ -982,20 +983,20 @@ def generate_fig6_realtime_profiling(exp_dir: Path, fm: dict[str, Any], out_dir:
     bars = ax_b.barh(y_pos, vals, color=cols, alpha=0.92)
     ax_b.set_xscale("log")
     ax_b.set_yticks(y_pos)
-    ax_b.set_yticklabels(names, fontsize=8.5)
+    ax_b.set_yticklabels(names, fontsize=8.0, linespacing=0.96)
     ax_b.invert_yaxis()
-    ax_b.set_xlabel("Mean Per-Frame Latency (ms, log scale)", fontsize=10.0)
-    ax_b.set_title(f"(b) Module Latency Breakdown (3D Core = {down_ms:.2f} ms)", fontsize=10.6)
-    ax_b.set_xlim(1e-4, 520.0)
+    ax_b.set_xlabel("Mean Per-Frame Latency (ms, log)", fontsize=9.5)
+    ax_b.set_title(f"(b) Module Latency (3D Core = {down_ms:.2f} ms)", fontsize=10.0)
+    ax_b.set_xlim(1e-4, 900.0)
     for bar, v in zip(bars, vals, strict=True):
         lbl = (
             f"{v:.2f} ms"
             if v >= 0.1
             else (f"{v * 1000:.1f} $\\mu$s" if v >= 0.001 else f"{v * 1000:.2f} $\\mu$s")
         )
-        ax_b.text(v * 1.25, bar.get_y() + bar.get_height() / 2, lbl, va="center", fontsize=8.3)
+        ax_b.text(v * 1.25, bar.get_y() + bar.get_height() / 2, lbl, va="center", fontsize=8.0)
 
-    fig.tight_layout(w_pad=1.8)
+    fig.tight_layout(w_pad=2.2)
     save_fig(fig, out_dir, "Fig6")
 
 
@@ -1253,7 +1254,7 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     fig.tight_layout()
     save_fig(fig, out_dir, "ESM_Fig3")
 
-    # ESM_Fig4: BrnoCompSpeed v3 Progression & Viewpoint/Speed-Band Breakdown
+    # ESM_Fig4: BrnoCompSpeed Progression & Viewpoint/Speed-Band Breakdown
     br = fm["brno_summary"]
     cal_b = br["calibrated_cam_summary"]
     zp_b = br["zero_prior_summary"]
@@ -1350,7 +1351,7 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     fig.tight_layout()
     save_fig(fig, out_dir, "ESM_Fig4")
 
-    # ESM_Fig5: (a) ForeSpeed Honesty & Cross-VLM + (b) Pure-Rust Thread Scaling (1..24T)
+    # ESM_Fig5: (a) ForeSpeed Honesty & Cross-VLM + (b) Pure-Rust Thread Scaling (1..24 threads)
     fig, (ax1, ax2) = plt.subplots(
         1, 2, figsize=(10.8, 3.55), gridspec_kw={"width_ratios": [1.12, 1.0]}
     )

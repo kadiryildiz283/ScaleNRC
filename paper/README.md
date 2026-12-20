@@ -9,9 +9,9 @@ This directory mirrors the compiled manuscript and reproducibility artifacts for
 ## Contents
 
 - `main.pdf` — 12-page double-column (`[iicol]`) manuscript.
-- `ESM_1.pdf` — Online Resource 1 (Supplementary Information: verbatim Phase-1 VLM prompt, Algorithm S1, complete physical/Kalman/ZUPT constants, 24 physics-normalized features with zero-speed $\varepsilon$-guards, Tables S1–S10, and Figures S1–S5).
-- `figures/` — Vector PDF figures (`Fig1.pdf`–`Fig6.pdf`) and `Fig1.png` preview.
-- `metrics/` — Auto-generated LaTeX metric macros (`metrics_macros.tex`, `revision_macros.tex`) and the exact reproducible leakage-aware 5-fold / 7-location group CV manifest (`fold_manifest.json`).
+- `ESM_1.pdf` — Online Resource 1 (7 pages: verbatim Phase-1 VLM prompt, Algorithm S1, complete physical/Kalman/ZUPT constants, 24 physics-normalized features with zero-speed $\varepsilon$-guards, Tables S1–S10 including all 12 models' 7-bridge cluster-bootstrap 95% CIs, Apple Depth Pro FP16/BF16/FP32 meter-level audit, and Figures S1–S5).
+- `figures/` — Vector PDF figures (`Fig1.pdf`–`Fig6.pdf`) and PNG previews (`Fig1.png`, `Fig3.png`, `Fig6.png`).
+- `metrics/` — Auto-generated LaTeX metric macros (`metrics_macros.tex`, `revision_macros.tex`), reproducible 5-fold / 7-location group CV manifest (`fold_manifest.json`), 7-bridge cluster-bootstrap CI audit (`brno_cluster_bootstrap_ci.json`), Apple Depth Pro audit (`depth_pro_sanity_audit.json`), and Ryzen APU PPT power telemetry (`rt_bench_ryzen_ppt_power.json`).
 
 ## Reproducing Paper Tables & Figures
 
@@ -20,6 +20,7 @@ This directory mirrors the compiled manuscript and reproducibility artifacts for
    python training/run_jrtip_revision_nrc.py --data-dir <DATA_DIR> --out-json paper_experiments/jrtip_v2/jrtip_rev_nrc_results.json
    OMP_NUM_THREADS=4 python training/run_extra_arena_baselines.py --data-dir <DATA_DIR> --out-json paper_experiments/jrtip_v2/extra_arena_baselines.json
    python training/run_final_audit_exps.py --data-dir <DATA_DIR> --out-json paper_experiments/jrtip_v2/final_audit_exps.json
+   OMP_NUM_THREADS=8 python training/run_brno_cluster_bootstrap.py --data-dir <DATA_DIR> --out-json paper_experiments/jrtip_v2/brno_cluster_bootstrap_ci.json
    ```
 2. Export all LaTeX macros and regenerate every vector figure (`Fig1`–`Fig6`, `ESM_Fig1`–`ESM_Fig5`):
    ```bash

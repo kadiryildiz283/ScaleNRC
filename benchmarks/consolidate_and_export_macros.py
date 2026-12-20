@@ -1215,6 +1215,35 @@ def write_revision_macros(exp_dir: Path, out_tex: Path) -> None:
                 add("utWideCiLo", ci[0], ".2f")
                 add("utWideCiHi", ci[1], ".2f")
 
+    # 12. 7-Bridge Cluster-Bootstrap 95% CIs on BrnoCompSpeed (all Table 1 & Table 4 models)
+    bc_p = exp_dir / "brno_cluster_bootstrap_ci.json"
+    if bc_p.exists():
+        bc = json.loads(bc_p.read_text(encoding="utf-8")).get("models", {})
+        bc_map = [
+            ("raw_physics", "Raw"),
+            ("per_domain_mult_bias", "PerDom"),
+            ("log_gbdt", "Gbdt"),
+            ("additive_nrc", "Add"),
+            ("rel_loss_additive_nrc", "RelAdd"),
+            ("plain_log_mlp", "PlainMlp"),
+            ("micro_resmlp_17kb", "Micro"),
+            ("univ_nrc_no_prior", "NoPrior"),
+            ("univ_nrc_base_prior_128d", "Base"),
+            ("univ_nrc_wide_prior_128d", "Wide"),
+            ("wide_prior_lodo_all7", "Lodo"),
+            ("seven_loc_lolo_all7", "Lolo"),
+        ]
+        for mkey, pfx in bc_map:
+            mobj = bc.get(mkey, {})
+            cci = mobj.get("cluster_ci95", [None, None])
+            dci = mobj.get("cluster_diff_vs_raw_ci95", [None, None])
+            if cci and cci[0] is not None:
+                add(f"brnoClust{pfx}Lo", cci[0], ".2f")
+                add(f"brnoClust{pfx}Hi", cci[1], ".2f")
+            if dci and dci[0] is not None:
+                add(f"brnoClust{pfx}DiffLo", dci[0], ".2f")
+                add(f"brnoClust{pfx}DiffHi", dci[1], ".2f")
+
     out_tex.parent.mkdir(parents=True, exist_ok=True)
     out_tex.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"[Saved] JRTIP revision macros: {out_tex} ({len(lines) - 1} macros)")

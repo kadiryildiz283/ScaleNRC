@@ -1,0 +1,46 @@
+{
+  "sensor": "amdgpu_apu_ppt (/sys/class/hwmon/hwmon5/power1_input; Linux balanced profile, 15-17W STAPM/PPT cap)",
+  "idle_w": {
+    "mean_w": 3.32,
+    "max_w": 4.24,
+    "n_samples": 30,
+    "wall_sec": 3.0,
+    "note": "Quiesced true idle baseline (Dec 19 re-audit; replaces warm 14.35W pre-run reading); 4T/24T YOLO26s re-verified at 15.11W / 15.05W (15W STAPM cap)"
+  },
+  "rust_yolo26s_4t": {
+    "mean_w": 17.0,
+    "max_w": 17.1,
+    "n_samples": 334,
+    "wall_sec": 33.88
+  },
+  "rust_yolo26s_24t": {
+    "mean_w": 17.05,
+    "max_w": 17.42,
+    "n_samples": 177,
+    "wall_sec": 18.09
+  },
+  "rust_yolo26n_4t": {
+    "mean_w": 15.32,
+    "max_w": 17.12,
+    "n_samples": 785,
+    "wall_sec": 79.39
+  },
+  "rust_yolo26n_24t": {
+    "mean_w": 15.0,
+    "max_w": 15.74,
+    "n_samples": 421,
+    "wall_sec": 42.76
+  },
+  "ort_yolo26n_4t": {
+    "mean_w": 15.05,
+    "max_w": 15.09,
+    "n_samples": 38,
+    "wall_sec": 3.93
+  },
+  "ort_yolo26n_24t": {
+    "mean_w": 14.99,
+    "max_w": 15.17,
+    "n_samples": 67,
+    "wall_sec": 6.94
+  }
+}

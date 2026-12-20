@@ -5,7 +5,7 @@ type: software
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/kadiryildiz283/ScaleNRC"
 version: 1.0.0
-date-released: "2026-12-10"
+date-released: "2026-12-20"
 keywords:
   - monocular-3d-speed-estimation
   - scale-invariant-residual-calibration
