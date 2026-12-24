@@ -36,3 +36,6 @@ datasets/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Local revision notes and reference PDFs (never committed)
+sonrevize/

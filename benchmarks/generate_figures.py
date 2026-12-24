@@ -2,8 +2,8 @@
 """Generate publication-grade 600 DPI vector PDF + PNG figures for the JRTIP [iicol] manuscript.
 
 Produces:
-  - Main manuscript figures (Springer consecutive naming): Fig1..Fig6 (.pdf & .png)
-  - Supplementary Information (Online Resource 1) figures: ESM_Fig1..ESM_Fig4 (.pdf & .png)
+  - Main manuscript figures (Springer consecutive naming): Fig1..Fig5 (.pdf & .png)
+  - Supplementary Information (Online Resource 1) figures: ESM_Fig1..ESM_Fig7 (.pdf & .png)
 
 Reads exclusively from verified empirical artifacts in `paper_experiments/jrtip_v2/`.
 Uses Okabe-Ito colorblind-safe palette and Springer-recommended sans-serif typography.
@@ -144,222 +144,184 @@ def draw_arrow(
 
 
 def generate_fig1_architecture(fm: dict[str, Any], out_dir: Path) -> None:
-    """Fig1: Two-Phase Real-Time Zero-Prior Monocular 3D Speed Estimation Architecture."""
-    ts24 = fm.get("thread_scaling", {}).get("24", {})
-    if ts24:
-        down_ms = (
-            ts24["static_filter"]["mean_ms_per_frame"]
-            + ts24["cpe_feat"]["mean_ms_per_frame"]
-            + ts24["cpe_infer"]["mean_ms_per_frame"]
-            + ts24["sgpe"]["mean_ms_per_frame"]
-            + ts24["dual_depth_kalman"]["mean_ms_per_frame"]
-            + ts24["nrc_infer"]["mean_ms_per_frame"]
-        )
-        round(1000.0 / max(down_ms, 1e-4))
-        kal_us = ts24["dual_depth_kalman"]["mean_ms_per_frame"] * 1000.0
-        nrc_us = ts24["nrc_infer"]["mean_ms_per_frame"] * 1000.0
-    else:
-        down_ms, _down_fps, kal_us, nrc_us = 0.27, 3753, 0.30, 14.0
+    """Fig1: Clean Two-Stage Monocular 3D Speed Estimation Overview (Springer JRTIP style)."""
     nrc_kb = fm.get("nrc_suite", {}).get("onnx_size_kb", 460.5)
 
-    fig, ax = plt.subplots(figsize=(11.2, 3.60))
+    fig, ax = plt.subplots(figsize=(10.4, 3.35))
     ax.set_xlim(0, 1.0)
     ax.set_ylim(0, 1.0)
     ax.axis("off")
 
-    # Phase 1 container (top)
+    # Optional setup container (top)
     p1 = patches.FancyBboxPatch(
-        (0.012, 0.615),
-        0.976,
-        0.355,
+        (0.015, 0.650),
+        0.970,
+        0.315,
         boxstyle="round,pad=0.010,rounding_size=0.016",
-        linewidth=1.15,
+        linewidth=1.1,
         linestyle="--",
-        edgecolor=PALETTE["blue"],
+        edgecolor="#64748B",
         facecolor="#F8FAFC",
     )
     ax.add_patch(p1)
     ax.text(
-        0.026,
-        0.935,
-        r"Phase 1 ($t = 0$, One-Shot Scene Bootstrap: Amortized Outside Per-Frame Loop)",
-        fontsize=9.0,
+        0.028,
+        0.928,
+        "Camera setup (once per installation, optional)",
+        fontsize=9.2,
         fontweight="bold",
-        color=PALETTE["blue"],
+        color="#334155",
     )
 
     draw_box(
         ax,
-        0.026,
-        0.655,
-        0.195,
-        0.225,
-        "Multi-Keyframe Input",
-        "Motion/YOLO selection +\n0..1000 ruler overlay",
-        "#FFFFFF",
-        PALETTE["slate"],
-    )
-    draw_box(
-        ax,
-        0.265,
-        0.655,
-        0.215,
-        0.225,
-        "VLM + AutoScale",
-        r"Qwen3.8 / Qwen4 anchors $\to$"
-        "\n"
-        r"$W_{\mathrm{prior}}$, lens class & $\mathrm{HFOV}$",
-        "#FFFFFF",
-        PALETTE["blue"],
-    )
-    draw_box(
-        ax,
-        0.525,
-        0.655,
+        0.032,
+        0.688,
+        0.275,
         0.205,
-        0.225,
-        "GeoCalib + VP + SGPE",
-        "Perspective fields (LM),\nMotionVP, roll & horizon",
+        "Scale and lens prior",
+        "Known calibration, or\nvision-language size anchors",
         "#FFFFFF",
-        PALETTE["blue"],
+        "#475569",
+        title_size=9.5,
+        sub_size=8.2,
     )
     draw_box(
         ax,
-        0.774,
-        0.655,
-        0.200,
-        0.225,
-        "Scene Geometry Contract",
-        r"Pinhole $\mathbf{K}(\mathrm{HFOV})$ +"
-        "\n"
-        r"$\mathrm{GroundPlane}(h_{\mathrm{cam}}, \theta, \phi)$",
+        0.362,
+        0.688,
+        0.275,
+        0.205,
+        "Orientation and focal length",
+        "Known calibration, perspective\nfields (GeoCalib), or vanishing points",
+        "#FFFFFF",
+        "#475569",
+        title_size=9.5,
+        sub_size=8.2,
+    )
+    draw_box(
+        ax,
+        0.692,
+        0.688,
+        0.275,
+        0.205,
+        "Camera and ground plane",
+        "Focal length, camera height,\npitch, and roll",
         "#F0FDF4",
         PALETTE["green"],
+        title_size=9.5,
+        sub_size=8.2,
     )
-    draw_arrow(ax, 0.231, 0.768, 0.255, 0.768, PALETTE["blue"])
-    draw_arrow(ax, 0.490, 0.768, 0.515, 0.768, PALETTE["blue"])
-    draw_arrow(ax, 0.740, 0.768, 0.764, 0.768, PALETTE["blue"])
+    draw_arrow(ax, 0.316, 0.790, 0.352, 0.790, "#475569")
+    draw_arrow(ax, 0.646, 0.790, 0.682, 0.790, "#475569")
 
-    # Phase 2 container (bottom)
+    # Per-frame processing container (bottom)
     p2 = patches.FancyBboxPatch(
-        (0.012, 0.025),
-        0.976,
-        0.515,
+        (0.015, 0.030),
+        0.970,
+        0.555,
         boxstyle="round,pad=0.010,rounding_size=0.016",
-        linewidth=1.2,
-        edgecolor=PALETTE["green"],
-        facecolor="#F8FAFC",
+        linewidth=1.15,
+        edgecolor="#475569",
+        facecolor="#FFFFFF",
     )
     ax.add_patch(p2)
     ax.text(
-        0.026,
-        0.506,
-        rf"Phase 2 ($t > 0$, Pure-Rust Engine: 35.1 FPS 1080p CPU w/ YOLO26n; "
-        rf"Downstream 3D = {down_ms:.2f} ms/frame)",
-        fontsize=9.0,
+        0.028,
+        0.550,
+        "Per-frame processing (Pure-Rust CPU; no GPU/VLM)",
+        fontsize=8.9,
         fontweight="bold",
-        color="#047857",
+        color="#0F172A",
     )
 
-    # Row 1 of Phase 2 (5 boxes with generous arrow clearance)
     row1 = [
+        (0.030, 0.165, "Detect and track", "FFmpeg decode,\nYOLO26, SORT", "#FFFFFF", "#475569"),
         (
-            0.026,
-            0.152,
-            "YOLO26n/s + SORT",
-            "Pure-Rust + Rayon\nMulti-Class Tracks",
+            0.225,
+            0.160,
+            "Contact point",
+            "Wheel–ground pixel\nwith uncertainty",
             "#FFFFFF",
-            PALETTE["slate"],
+            "#475569",
         ),
         (
-            0.214,
-            0.152,
-            r"$Z^2$-Aware CPE",
-            "3D-sup. + self-sup.\n" + r"$\to (u_c, v_c, \sigma_v)$",
+            0.415,
+            0.165,
+            "Dual-depth fusion",
+            "Size-based and\nground-plane depth",
             "#FFFFFF",
-            PALETTE["orange"],
+            "#475569",
         ),
         (
-            0.402,
-            0.162,
-            r"Dual-Depth $\chi^2$ Gate",
-            r"Fuse $Z_{\mathrm{pin}}$ & $Z_{\mathrm{gnd}}$;" + "\nborder-clip failover",
+            0.610,
+            0.150,
+            "Kalman filter",
+            "Raw 3D speed\n" + r"$v_{\mathrm{raw}}$ + ZUPT",
             "#FFFFFF",
-            PALETTE["orange"],
-        ),
-        (
-            0.600,
-            0.154,
-            r"Adaptive-$R$ Kalman",
-            r"$R \propto \sigma_Z^2$; ZUPT;" + "\n" + rf"${kal_us:.2f}\,\mu\mathrm{{s}}$/frame",
-            "#FFFFFF",
-            PALETTE["green"],
+            "#475569",
         ),
         (
             0.790,
-            0.184,
-            "ScaleNRC (Log-Mult.)",
-            r"$v_{\mathrm{nrc}} = v_{\mathrm{raw}} e^{\hat{s}(\Pi)}$"
-            + "\n"
-            + rf"{nrc_kb:.1f} KB, ${nrc_us:.1f}\,\mu\mathrm{{s}}$",
-            "#FFFFFF",
-            PALETTE["purple"],
+            0.180,
+            "ScaleNRC",
+            r"$v = v_{\mathrm{raw}} \exp(\hat{s})$" + "\n" + rf"24 features, {nrc_kb:.1f} KB",
+            "#E0F2FE",
+            PALETTE["blue"],
         ),
     ]
     for x, w, t, sub, fc, ec in row1:
-        draw_box(ax, x, 0.285, w, 0.175, t, sub, fc, ec)
-
-    # Arrows with clean visible shafts between Row 1 boxes (box pad=0.008)
+        draw_box(
+            ax,
+            x,
+            0.305,
+            w,
+            0.205,
+            t,
+            sub,
+            fc,
+            ec,
+            title_color=PALETTE["blue"] if t == "ScaleNRC" else "#0F172A",
+            title_size=9.4,
+            sub_size=8.1,
+        )
     for i in range(len(row1) - 1):
-        x_start = row1[i][0] + row1[i][1] + 0.011
-        x_end = row1[i + 1][0] - 0.011
-        draw_arrow(ax, x_start, 0.372, x_end, 0.372, PALETTE["slate"])
+        draw_arrow(
+            ax,
+            row1[i][0] + row1[i][1] + 0.009,
+            0.408,
+            row1[i + 1][0] - 0.009,
+            0.408,
+            "#334155",
+        )
 
-    # Clean routed connector: Phase 1 Scene Geometry Contract -> Dual-Depth Gate
-    gate_cx = row1[2][0] + row1[2][1] / 2
+    # Routed connector: Camera and ground plane -> Dual-depth fusion (clear of header text)
+    dd_cx = row1[2][0] + row1[2][1] * 0.76
     ax.plot(
-        [0.874, 0.874, gate_cx, gate_cx],
-        [0.645, 0.486, 0.486, 0.474],
+        [0.830, 0.830, dd_cx, dd_cx],
+        [0.678, 0.612, 0.612, 0.525],
         color=PALETTE["green"],
         lw=1.35,
     )
-    draw_arrow(ax, gate_cx, 0.486, gate_cx, 0.469, PALETTE["green"])
+    draw_arrow(ax, dd_cx, 0.535, dd_cx, 0.518, PALETTE["green"])
 
-    # Row 2 of Phase 2
+    # Bottom summary box
     draw_box(
         ax,
         0.130,
-        0.052,
-        0.365,
-        0.155,
-        "Selective Uncertainty & Rejection Gate",
-        r"$1.4826\,\mathrm{MAD}/\sqrt{N}$ + $\chi^2$ ground ratio + YOLO conf"
-        "\n"
-        r"$\to$ Confidence Score & Accept / Abstain Decision",
-        "#FFFFFF",
+        0.065,
+        0.660,
+        0.165,
+        "Track summary and uncertainty gate",
+        "Weighted-median speed, MAD uncertainty, and confidence score; accept or abstain",
+        "#F8FAFC",
         PALETTE["vermilion"],
+        title_size=9.4,
+        sub_size=8.2,
     )
-    draw_box(
-        ax,
-        0.545,
-        0.052,
-        0.375,
-        0.155,
-        "Real-Time 3D Metric Outputs",
-        r"Weighted-median speed (5 mm/s to 144 km/h) $\pm\,\sigma_v$"
-        "\n+ Per-Track Confidence & Risk-Coverage Score",
-        "#FFFFFF",
-        PALETTE["blue"],
-    )
-    nrc_cx = row1[4][0] + row1[4][1] / 2
-    ax.plot(
-        [nrc_cx, nrc_cx, 0.312, 0.312],
-        [0.275, 0.242, 0.242, 0.222],
-        color=PALETTE["vermilion"],
-        lw=1.35,
-    )
-    draw_arrow(ax, 0.312, 0.242, 0.312, 0.216, PALETTE["vermilion"])
-    draw_arrow(ax, 0.506, 0.130, 0.534, 0.130, PALETTE["blue"])
+    nrc_cx = row1[4][0] + row1[4][1] / 2.0
+    ax.plot([nrc_cx, nrc_cx, 0.800], [0.295, 0.148, 0.148], color=PALETTE["blue"], lw=1.35)
+    draw_arrow(ax, 0.815, 0.148, 0.799, 0.148, PALETTE["blue"])
 
     save_fig(fig, out_dir, "Fig1")
 
@@ -536,8 +498,322 @@ def _load_rig(exp_dir: Path, fm: dict[str, Any]) -> dict[str, Any]:
     return fm.get("rig_audit", {})
 
 
-def generate_fig3_cross_scale_arena(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> None:
-    """Fig3: (a) Benchtop Linear-Rail Linearity & Saturation + (b) 5-Domain NRC Model Arena."""
+def generate_fig3_lodo_ratios(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> None:
+    """Fig3: Error of ScaleNRC (wide prior) & Additive (abs. loss) relative to raw physics."""
+    rev_p = exp_dir / "jrtip_rev_nrc_results.json"
+    b2_p = exp_dir / "b2_additive_lodo.json"
+    rev = json.loads(rev_p.read_text(encoding="utf-8")) if rev_p.exists() else {}
+    b2 = json.loads(b2_p.read_text(encoding="utf-8")) if b2_p.exists() else {}
+    ar = fm["model_arena"]
+
+    # Ratios relative to each protocol's matching raw reference
+    # (Benchtop rail: 5-fold black 0.62/1.23, LODO black+wood 1.33/1.01, Add-Abs LODO 11.64/1.01)
+    add_lodo = b2.get("additive_abs_lodo", {})
+    w_ar = ar.get("univ_nrc_wide_prior", {})
+    r_ar = ar.get("raw_physics", {})
+    lodo_w = rev.get("exp1_identity_prior", {}).get("wide_prior", {})
+
+    rows = [
+        (
+            "Benchtop rail",
+            w_ar.get("rig_mae", 0.62) / r_ar.get("rig_mae_mm_s", 1.23),
+            1.33 / 1.01,
+            add_lodo.get("rail_all", {}).get("mae", 11.64) / 1.01,
+        ),
+        (
+            "VS13",
+            w_ar.get("vs13_mae", 1.01) / r_ar.get("vs13_mae", 2.12),
+            lodo_w.get("vs13", {}).get("nrc", {}).get("mae", 19.19) / 2.12,
+            add_lodo.get("vs13", {}).get("mae", 18.81) / 2.12,
+        ),
+        (
+            "ForeSpeed",
+            w_ar.get("forespeed_mae", 1.53) / r_ar.get("forespeed_mae", 16.67),
+            lodo_w.get("forespeed", {}).get("nrc", {}).get("mae", 15.33) / 16.67,
+            add_lodo.get("forespeed", {}).get("mae", 16.39) / 16.67,
+        ),
+        (
+            "UTFPR",
+            w_ar.get("utfpr_mae", 1.34) / r_ar.get("utfpr_mae", 4.48),
+            lodo_w.get("utfpr", {}).get("nrc", {}).get("mae", 4.36) / 4.48,
+            add_lodo.get("utfpr", {}).get("mae", 4.17) / 4.48,
+        ),
+        (
+            "BrnoCompSpeed",
+            w_ar.get("brno_mae", 1.43) / r_ar.get("brno_mae", 1.37),
+            lodo_w.get("brno", {}).get("nrc", {}).get("mae", 1.07) / 1.31,
+            add_lodo.get("brno", {}).get("mae", 1.05) / 1.37,
+        ),
+    ]
+
+    fig, ax = plt.subplots(figsize=(4.9, 3.15))
+    y = np.arange(len(rows))
+    ax.axvline(1.0, color="#64748B", ls="--", lw=1.15, zorder=1)
+    ax.axvspan(0.038, 1.0, color="#F0FDF4", alpha=0.55, zorder=0)
+
+    for idx, (_name, r_in, r_lodo, _r_add) in enumerate(rows):
+        ax.plot([r_in, r_lodo], [idx, idx], color="#94A3B8", lw=1.1, zorder=2)
+
+    ax.scatter(
+        [r[1] for r in rows],
+        y,
+        s=54,
+        color=PALETTE["blue"],
+        marker="o",
+        zorder=4,
+        label="ScaleNRC, 5-fold (in-domain)",
+    )
+    ax.scatter(
+        [r[2] for r in rows],
+        y,
+        s=60,
+        color=PALETTE["vermilion"],
+        marker="^",
+        zorder=5,
+        label="ScaleNRC wide, LODO (held out)",
+    )
+    ax.scatter(
+        [r[3] for r in rows],
+        y,
+        s=42,
+        facecolors="none",
+        edgecolors="#334155",
+        linewidths=1.25,
+        marker="s",
+        zorder=4,
+        label="Additive abs.-loss, LODO",
+    )
+
+    for idx, (name, r_in, r_lodo, r_add) in enumerate(rows):
+        if name == "BrnoCompSpeed":
+            ax.text(
+                r_in * 1.18,
+                idx,
+                f"{r_in:.2f}",
+                ha="left",
+                va="center",
+                fontsize=7.7,
+                color=PALETTE["blue"],
+                fontweight="bold",
+            )
+            ax.text(
+                r_lodo * 0.80,
+                idx,
+                f"{r_lodo:.2f}",
+                ha="right",
+                va="center",
+                fontsize=7.7,
+                color=PALETTE["vermilion"],
+                fontweight="bold",
+            )
+        else:
+            ax.text(
+                r_in * 0.82,
+                idx,
+                f"{r_in:.2f}",
+                ha="right",
+                va="center",
+                fontsize=7.7,
+                color=PALETTE["blue"],
+                fontweight="bold",
+            )
+            ax.text(
+                r_lodo * 1.18,
+                idx,
+                f"{r_lodo:.2f}",
+                ha="left",
+                va="center",
+                fontsize=7.7,
+                color=PALETTE["vermilion"],
+                fontweight="bold",
+            )
+            if name == "Benchtop rail":
+                ax.text(
+                    r_add * 1.18,
+                    idx,
+                    f"{r_add:.1f}x",
+                    ha="left",
+                    va="center",
+                    fontsize=7.7,
+                    color="#334155",
+                    fontweight="bold",
+                )
+
+    ax.set_xscale("log")
+    ax.set_xlim(0.038, 34.0)
+    ax.set_ylim(4.55, -0.75)
+    ax.set_xticks([0.1, 0.3, 1, 3, 10])
+    ax.set_xticklabels(["0.1", "0.3", "1", "3", "10"], fontsize=8.8)
+    ax.set_yticks(y)
+    ax.set_yticklabels([r[0] for r in rows], fontsize=8.8)
+    ax.text(1.08, -0.58, "raw = 1", fontsize=7.6, color="#475569", va="top")
+    ax.set_xlabel("Calibrated MAE / raw MAE (log scale; < 1 improves)", fontsize=9.0)
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.48, 1.03),
+        frameon=False,
+        fontsize=7.7,
+        ncol=1,
+    )
+    fig.tight_layout()
+    save_fig(fig, out_dir, "Fig3")
+
+
+def generate_fig4_fewshot_3panel(exp_dir: Path, out_dir: Path) -> None:
+    """Fig4: Few-shot adaptation curves across VS13, UTFPR cross-day, and Brno Split C."""
+    rev_p = exp_dir / "jrtip_rev_nrc_results.json"
+    rv = json.loads(rev_p.read_text(encoding="utf-8"))
+    lc = rv.get("exp2_learning_curves", {})
+    ks_grid = [0, 5, 10, 25, 50, 100]
+    x_idx = np.arange(len(ks_grid))
+
+    panels = [
+        ("vs13", "VS13 (roadside)", PALETTE["blue"], "o", (0.0, 6.2), True),
+        ("utfpr_cross_day", "UTFPR (overcast → sunny)", PALETTE["green"], "s", (0.0, 6.2), False),
+        (
+            "brno_split_c_per_camera",
+            "BrnoCompSpeed, Split C",
+            PALETTE["vermilion"],
+            "^",
+            (0.0, 2.25),
+            False,
+        ),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(9.8, 2.55))
+    for ax, (dom_k, title, col, mk, ylim, off_scale_k0) in zip(axes, panels, strict=True):
+        dd = lc.get(dom_k, {})
+        xs, ys, es = [], [], []
+        raw_v = None
+        for idx_k, k_val in enumerate(ks_grid):
+            if str(k_val) in dd:
+                xs.append(idx_k)
+                ys.append(float(dd[str(k_val)]["mae_mean"]))
+                es.append(float(dd[str(k_val)]["mae_std"]))
+                raw_v = dd[str(k_val)].get("raw_mae", raw_v)
+        ys_a = np.array(ys)
+        es_a = np.array(es)
+
+        if off_scale_k0:
+            ax.plot(xs[1:], ys_a[1:], f"-{mk}", color=col, lw=1.8, ms=4.8)
+            ax.fill_between(
+                xs[1:],
+                np.maximum(ys_a[1:] - es_a[1:], 0.0),
+                ys_a[1:] + es_a[1:],
+                color=col,
+                alpha=0.16,
+            )
+            ax.annotate(
+                f"{ys_a[0]:.2f} at K=0\n(off scale)",
+                xy=(0.25, ylim[1] * 0.96),
+                xytext=(0.75, ylim[1] * 0.77),
+                fontsize=7.6,
+                color=col,
+                fontweight="bold",
+                arrowprops={"arrowstyle": "->", "color": col, "lw": 1.1},
+            )
+        else:
+            ax.plot(xs, ys_a, f"-{mk}", color=col, lw=1.8, ms=4.8)
+            ax.fill_between(xs, np.maximum(ys_a - es_a, 0.0), ys_a + es_a, color=col, alpha=0.16)
+
+        if raw_v is not None:
+            ax.axhline(raw_v, color="#475569", ls="--", lw=1.05, alpha=0.85)
+            ax.text(
+                len(ks_grid) - 1.05,
+                raw_v + (ylim[1] * 0.045),
+                f"raw {raw_v:.2f}",
+                ha="right",
+                va="bottom",
+                fontsize=7.8,
+                color="#334155",
+            )
+        ax.text(
+            xs[-1],
+            ys_a[-1] - (ylim[1] * 0.09),
+            f"{ys_a[-1]:.2f}",
+            ha="center",
+            va="top",
+            fontsize=7.8,
+            color=col,
+            fontweight="bold",
+        )
+        ax.set_xticks(x_idx)
+        ax.set_xticklabels([str(k) for k in ks_grid], fontsize=8.6)
+        ax.set_ylim(*ylim)
+        ax.set_title(title, fontsize=9.8)
+        ax.set_xlabel("Labeled passes $K$", fontsize=9.0)
+    axes[0].set_ylabel("MAE (km/h)", fontsize=9.2)
+    fig.tight_layout(w_pad=1.5)
+    save_fig(fig, out_dir, "Fig4")
+
+
+def generate_fig5_runtime_lollipop(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> None:
+    """Fig5: Single-column clean horizontal lollipop chart of Rust per-frame stage latency."""
+    ts_dir = exp_dir / "thread_scaling"
+    p24 = ts_dir / "t24" / "timing_summary.json"
+    d24 = (
+        json.loads(p24.read_text(encoding="utf-8"))
+        if p24.exists()
+        else fm["thread_scaling"]["24"]
+    )
+    yn_p = exp_dir / "vs13_sub26_yolo26n_24t" / "timing_summary.json"
+    yn_ms = (
+        float(json.loads(yn_p.read_text())["detect"]["mean_ms_per_frame"])
+        if yn_p.exists()
+        else 23.59
+    )
+
+    stages = [
+        ("Detection, YOLO26s", float(d24["detect"]["mean_ms_per_frame"]), PALETTE["slate"]),
+        ("Detection, YOLO26n", yn_ms, PALETTE["blue"]),
+        ("1080p decoding", float(d24["decode"]["mean_ms_per_frame"]), PALETTE["muted"]),
+        ("Contact features", float(d24["cpe_feat"]["mean_ms_per_frame"]), PALETTE["sky"]),
+        ("Contact network", float(d24["cpe_infer"]["mean_ms_per_frame"]), PALETTE["sky"]),
+        ("Horizon refinement", float(d24["sgpe"]["mean_ms_per_frame"]), PALETTE["sky"]),
+        ("ScaleNRC", float(d24["nrc_infer"]["mean_ms_per_frame"]), PALETTE["vermilion"]),
+        (
+            "Fusion and Kalman",
+            float(d24["dual_depth_kalman"]["mean_ms_per_frame"]),
+            PALETTE["green"],
+        ),
+    ]
+
+    fig, ax = plt.subplots(figsize=(4.8, 2.75))
+    y = np.arange(len(stages))
+    vals = [max(s[1], 1e-4) for s in stages]
+    cols = [s[2] for s in stages]
+
+    for idx, (v, c) in enumerate(zip(vals, cols, strict=True)):
+        ax.hlines(idx, 1e-4, v, color=c, lw=2.2, alpha=0.85)
+        ax.scatter([v], [idx], color=c, s=46, zorder=4)
+        lbl = (
+            f"{v:.2f} ms"
+            if v >= 0.1
+            else (f"{v * 1000:.1f} µs" if v >= 0.001 else f"{v * 1000:.2f} µs")
+        )
+        ax.text(
+            v * 1.32,
+            idx,
+            lbl,
+            va="center",
+            fontsize=8.2,
+            fontweight="bold" if stages[idx][0] == "ScaleNRC" else "normal",
+            color=PALETTE["vermilion"] if stages[idx][0] == "ScaleNRC" else "#0F172A",
+        )
+
+    ax.set_xscale("log")
+    ax.set_xlim(1e-4, 600.0)
+    ax.set_xticks([1e-3, 1e-2, 1e-1, 1.0, 10.0, 100.0])
+    ax.set_xticklabels(["1 µs", "10 µs", "0.1 ms", "1 ms", "10 ms", "100 ms"], fontsize=8.2)
+    ax.set_yticks(y)
+    ax.set_yticklabels([s[0] for s in stages], fontsize=8.6)
+    ax.invert_yaxis()
+    ax.set_xlabel("Mean time per frame (log scale)", fontsize=9.2)
+    fig.tight_layout()
+    save_fig(fig, out_dir, "Fig5")
+
+
+def generate_esm_fig1_rig_arena(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> None:
+    """ESM_Fig1: (a) Benchtop Linear-Rail Linearity & Saturation + (b) 5-Regime Model Arena."""
     rig = _load_rig(exp_dir, fm)
     ar = fm["model_arena"]
 
@@ -674,11 +950,132 @@ def generate_fig3_cross_scale_arena(exp_dir: Path, fm: dict[str, Any], out_dir: 
     ax2.legend(loc="upper right", frameon=True, framealpha=0.95, fontsize=7.4, ncol=3)
 
     fig.tight_layout(w_pad=2.0)
-    save_fig(fig, out_dir, "Fig3")
+    save_fig(fig, out_dir, "ESM_Fig1")
 
 
-def generate_fig4_lovo_and_forespeed(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> None:
-    """Fig4: (a) VS13 13-Vehicle LOVO + (b) Few-Shot Target-Camera Calibration Learning Curves."""
+def generate_esm_fig3_lovo_ablation(fm: dict[str, Any], out_dir: Path) -> None:
+    """ESM_Fig3: (a) VS13 13-Vehicle LOVO + (b) Progressive System Module Ablation."""
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(10.6, 3.45), gridspec_kw={"width_ratios": [1.0, 1.12]}
+    )
+    veh_pretty = {
+        "CitroenC4Picasso": "Citroën C4 Picasso",
+        "KiaSportage": "Kia Sportage",
+        "Mazda3": "Mazda 3",
+        "MercedesAMG550": "Mercedes AMG 550",
+        "MercedesGLA": "Mercedes GLA",
+        "NissanQashqai": "Nissan Qashqai",
+        "OpelInsignia": "Opel Insignia",
+        "Peugeot208": "Peugeot 208",
+        "Peugeot3008": "Peugeot 3008",
+        "Peugeot307": "Peugeot 307",
+        "RenaultCaptur": "Renault Captur",
+        "RenaultScenic": "Renault Scénic",
+        "VWPassat": "VW Passat",
+    }
+    per_v = fm["vs13_lovo"]["per_vehicle"]
+    vehs = sorted(per_v.keys(), key=lambda k: per_v[k]["nrc_mae"])
+    v_raw = [per_v[k]["raw_mae"] for k in vehs]
+    v_nrc = [per_v[k]["nrc_mae"] for k in vehs]
+    y = np.arange(len(vehs))
+    ax1.barh(y + 0.19, v_raw, 0.36, color=PALETTE["sky"], label="Raw Physics")
+    ax1.barh(y - 0.19, v_nrc, 0.36, color=PALETTE["green"], label="LOVO ScaleNRC (Unseen Car)")
+    lovo_mean = fm["vs13_lovo"]["overall"]["nrc_mae"]
+    ax1.axvline(
+        lovo_mean, color=PALETTE["green"], ls=":", lw=1.3, label=f"LOVO Mean ({lovo_mean:.2f} km/h)"
+    )
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([veh_pretty.get(k, k) for k in vehs], fontsize=8.1)
+    ax1.set_xlim(0, max(v_raw + v_nrc) * 1.28)
+    ax1.set_xlabel("MAE (km/h)", fontsize=9.4)
+    ax1.set_title("(a) VS13 Leave-One-Vehicle-Out (13 Cars)", fontsize=9.9)
+    ax1.legend(loc="lower right", frameon=True, framealpha=0.95, fontsize=7.3)
+
+    ab = fm["vs13_ablations"]
+    ab_short = {
+        "Pure Pinhole (No Ground/CPE/NRC)": "Pure Pinhole",
+        "+ Ground Plane (No SGPE/CPE/NRC)": "+ Ground Plane (Uncalib.)",
+        "+ Z^2-CPE (No SGPE/NRC)": r"+ $Z^2$-CPE (No SGPE)",
+        "+ SGPE Horizon Lock (Raw Physics)": "+ SGPE Horizon Lock",
+        "+ Micro-ResMLP NRC (45.3 KB, OOF)": "+ Micro-ResMLP (45.3 KB)",
+        "+ UniversalPhysicsNRC (Full, OOF)": "+ ScaleNRC (Full)",
+    }
+    ab_keys = list(ab.keys())
+    ab_mae = [ab[k]["mae_kmh"] for k in ab_keys]
+    ab_gnd = [ab[k].get("on_ground_ratio_pct", 0.0) for k in ab_keys]
+    ab_cols = [
+        PALETTE["slate"],
+        PALETTE["slate"],
+        PALETTE["orange"],
+        PALETTE["sky"],
+        PALETTE["green"],
+        PALETTE["blue"],
+    ]
+    y2 = np.arange(len(ab_keys))
+    bars = ax2.barh(y2, ab_mae, color=ab_cols[: len(ab_keys)], alpha=0.92, height=0.60)
+    for bar, v, gp in zip(bars, ab_mae, ab_gnd, strict=True):
+        ax2.text(
+            v + 0.05,
+            bar.get_y() + bar.get_height() / 2,
+            f"{v:.2f} km/h ($\\chi^2$: {gp:.0f}%)",
+            va="center",
+            fontsize=7.3,
+            fontweight="bold",
+        )
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels([ab_short.get(k, k) for k in ab_keys], fontsize=7.8)
+    ax2.invert_yaxis()
+    ax2.set_xlim(0, max(ab_mae) * 1.65)
+    ax2.set_xlabel("VS13 MAE (km/h, OOF)", fontsize=9.4)
+    ax2.set_title("(b) Progressive Module Ablation (N=400)", fontsize=9.9)
+    fig.tight_layout(w_pad=1.8)
+    save_fig(fig, out_dir, "ESM_Fig3")
+
+
+def generate_esm_fig4_risk_coverage(fm: dict[str, Any], out_dir: Path) -> None:
+    """ESM_Fig4: Selective Risk-Coverage Curves."""
+    fig, ax = plt.subplots(figsize=(5.6, 3.25))
+    brno_n_lbl = fm.get("brno_summary", {}).get("oof_5fold", {}).get("n_videos", 20553)
+    series_cfg = [
+        (
+            "brno_calibrated_cam",
+            PALETTE["purple"],
+            "P",
+            f"BrnoCompSpeed 7-Loc LOLO (N={brno_n_lbl:,})",
+        ),
+        ("vs13_class_prior", PALETTE["orange"], "s", "VS13 Generic Prior (70°)"),
+        ("vs13_zero_prior_vlm", PALETTE["vermilion"], "o", "VS13 VLM Setup (Qwen3.8)"),
+        ("vs13_calibrated_cam", PALETTE["blue"], "^", "VS13 Calibrated Camera"),
+        ("forespeed_calibrated_cam", PALETTE["green"], "D", "ForeSpeed CCTV Calibrated"),
+    ]
+    for series_name, color, marker, label in series_cfg:
+        if series_name not in fm["risk_coverage"]:
+            continue
+        pts = fm["risk_coverage"][series_name]
+        cov = [p["coverage_pct"] for p in pts]
+        mae = [p["mae_kmh"] for p in pts]
+        ax.plot(cov, mae, f"-{marker}", lw=1.8, ms=4.5, color=color, label=label)
+    ax.set_xlabel("Coverage (% of Accepted Vehicles / Videos)", fontsize=9.6)
+    ax.set_ylabel("Selective Risk: OOF MAE (km/h)", fontsize=9.6)
+    ax.set_xlim(47, 103)
+    ax.set_ylim(0.5, 5.85)
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.02),
+        frameon=True,
+        framealpha=0.96,
+        fontsize=7.6,
+        labelspacing=0.30,
+        columnspacing=1.0,
+        ncol=2,
+    )
+    fig.tight_layout()
+    save_fig(fig, out_dir, "ESM_Fig4")
+
+
+def _legacy_fig4_unused(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> None:
+    """Retained reference helper (superseded by Fig4 3-panel and ESM_Fig3)."""
+    return None
     fig, (ax1, ax2) = plt.subplots(
         1, 2, figsize=(9.6, 2.70), gridspec_kw={"width_ratios": [1.0, 1.15]}
     )
@@ -1096,73 +1493,9 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     ax2.set_title("(b) VS13 (N=400) Strict OOF 4-Tier Prior Decomposition")
     ax2.legend(loc="upper right", frameon=True, framealpha=0.94, fontsize=7.0)
     fig.tight_layout(w_pad=1.8)
-    save_fig(fig, out_dir, "ESM_Fig1")
-
-    # ESM_Fig2: (a) VS13 Progressive Ablation Bars + (b) ForeSpeed Per-Camera LOCO Breakdown
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(10.6, 3.5), gridspec_kw={"width_ratios": [1.25, 0.95]}
-    )
-    ab = fm["vs13_ablations"]
-    ab_short = {
-        "Pure Pinhole (No Ground/CPE/NRC)": "Pure Pinhole",
-        "+ Ground Plane (No SGPE/CPE/NRC)": "+ Ground Plane (Uncalib.)",
-        "+ Z^2-CPE (No SGPE/NRC)": r"+ $Z^2$-CPE (No SGPE)",
-        "+ SGPE Horizon Lock (Raw Physics)": "+ SGPE Horizon Lock",
-        "+ Micro-ResMLP NRC (45.3 KB, OOF)": "+ Micro-ResMLP (45.3 KB)",
-        "+ UniversalPhysicsNRC (Full, OOF)": "+ ScaleNRC (Full)",
-    }
-    ab_keys = list(ab.keys())
-    ab_mae = [ab[k]["mae_kmh"] for k in ab_keys]
-    ab_gnd = [ab[k].get("on_ground_ratio_pct", 0.0) for k in ab_keys]
-    ab_cols = [
-        PALETTE["slate"],
-        PALETTE["slate"],
-        PALETTE["orange"],
-        PALETTE["sky"],
-        PALETTE["green"],
-        PALETTE["blue"],
-    ]
-    y = np.arange(len(ab_keys))
-    bars = ax1.barh(y, ab_mae, color=ab_cols[: len(ab_keys)], alpha=0.92, height=0.60)
-    for bar, v, gp in zip(bars, ab_mae, ab_gnd, strict=True):
-        ax1.text(
-            v + 0.05,
-            bar.get_y() + bar.get_height() / 2,
-            f"{v:.2f} km/h ($\\chi^2$: {gp:.0f}%)",
-            va="center",
-            fontsize=7.0,
-            fontweight="bold",
-        )
-    ax1.set_yticks(y)
-    ax1.set_yticklabels([ab_short.get(k, k) for k in ab_keys], fontsize=7.4)
-    ax1.invert_yaxis()
-    ax1.set_xlim(0, max(ab_mae) * 1.65)
-    ax1.set_xlabel("VS13 MAE (km/h, Strict OOF)")
-    ax1.set_title("(a) Progressive System Module Ablation (N=400)")
-
-    per_cam = fm["forespeed_summary"].get("per_camera", {})
-    cams = [c for c in ("Kasa", "Ring", "Swann", "Eufy", "Lorex") if c in per_cam]
-    c_vals = [per_cam[c].get("nrc_mae", 0.0) for c in cams]
-    c_cols = [PALETTE["vermilion"] if c == "Lorex" else PALETTE["sky"] for c in cams]
-    bars2 = ax2.bar(range(len(cams)), c_vals, color=c_cols, alpha=0.92, width=0.55)
-    ax2.set_xticks(range(len(cams)))
-    ax2.set_xticklabels(cams, fontsize=7.8)
-    ax2.set_ylim(0, max(c_vals) * 1.20)
-    ax2.set_ylabel("LOCO OOF MAE (km/h)")
-    ax2.set_title("(b) ForeSpeed Per-Camera LOCO Breakdown")
-    for b, v in zip(bars2, c_vals, strict=True):
-        ax2.text(
-            b.get_x() + b.get_width() / 2,
-            v + 0.16,
-            f"{v:.2f}",
-            ha="center",
-            fontsize=7.4,
-            fontweight="bold",
-        )
-    fig.tight_layout(w_pad=1.8)
     save_fig(fig, out_dir, "ESM_Fig2")
 
-    # ESM_Fig3: UTFPR Multi-Lane Protocols & Multi-Class/Per-Lane Breakdown
+    # ESM_Fig5: UTFPR Multi-Lane Protocols & Multi-Class/Per-Lane Breakdown
     ut = fm["utfpr_summary"]
     cal = ut["calibrated_cam"]
     vlm = ut["zero_prior_vlm"]
@@ -1252,9 +1585,9 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
             fontweight="bold",
         )
     fig.tight_layout()
-    save_fig(fig, out_dir, "ESM_Fig3")
+    save_fig(fig, out_dir, "ESM_Fig5")
 
-    # ESM_Fig4: BrnoCompSpeed Progression & Viewpoint/Speed-Band Breakdown
+    # ESM_Fig6: BrnoCompSpeed Progression & Viewpoint/Speed-Band Breakdown
     br = fm["brno_summary"]
     cal_b = br["calibrated_cam_summary"]
     zp_b = br["zero_prior_summary"]
@@ -1278,7 +1611,7 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
         .get("wide_prior", {})
         .get("brno", {})
         .get("nrc", {})
-        .get("mae", 1.21)
+        .get("mae", 1.07)
     )
     lolo_w_mae = (
         rev_nrc.get("exp4_brno_split_c", {})
@@ -1305,7 +1638,7 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     ax1.set_xticklabels([i[0] for i in bp_items], fontsize=7.2)
     ax1.set_ylim(0, max(i[1] for i in bp_items) * 1.18)
     ax1.set_ylabel("MAE (km/h)")
-    ax1.set_title("(a) BrnoCompSpeed Progression (7 Locs, 21 Views)")
+    ax1.set_title("(a) BrnoCompSpeed Progression (7 Bridges, 21 Views)")
     for b, (_, v, _) in zip(b1, bp_items, strict=True):
         ax1.text(
             b.get_x() + b.get_width() / 2,
@@ -1349,9 +1682,9 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
             fontweight="bold",
         )
     fig.tight_layout()
-    save_fig(fig, out_dir, "ESM_Fig4")
+    save_fig(fig, out_dir, "ESM_Fig6")
 
-    # ESM_Fig5: (a) ForeSpeed Honesty & Cross-VLM + (b) Pure-Rust Thread Scaling (1..24 threads)
+    # ESM_Fig7: (a) ForeSpeed Per-Camera LOCO + Audit & (b) Pure-Rust Thread Scaling
     fig, (ax1, ax2) = plt.subplots(
         1, 2, figsize=(10.8, 3.55), gridspec_kw={"width_ratios": [1.12, 1.0]}
     )
@@ -1385,8 +1718,8 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
     ax1.set_xticks(range(len(items)))
     ax1.set_xticklabels([i[0] for i in items], fontsize=7.0)
     ax1.set_ylim(0, max(i[1] for i in items) * 1.18)
-    ax1.set_ylabel("Strict OOF MAE (km/h)")
-    ax1.set_title("(a) ForeSpeed Audit & Calibration-Free VLMs", fontsize=10.4)
+    ax1.set_ylabel("OOF MAE (km/h)")
+    ax1.set_title("(a) ForeSpeed Audit & Calibration-Free VLMs", fontsize=10.2)
     for b, (_, v, _) in zip(bars, items, strict=True):
         ax1.text(
             b.get_x() + b.get_width() / 2,
@@ -1441,7 +1774,7 @@ def generate_esm_figures(exp_dir: Path, fm: dict[str, Any], out_dir: Path) -> No
         )
 
     fig.tight_layout(w_pad=1.8)
-    save_fig(fig, out_dir, "ESM_Fig5")
+    save_fig(fig, out_dir, "ESM_Fig7")
 
 
 def main() -> None:
@@ -1452,13 +1785,17 @@ def main() -> None:
 
     fm = json.loads((args.exp_dir / "final_metrics.json").read_text(encoding="utf-8"))
     apply_springer_style()
+    # Main manuscript figures (Fig1..Fig5)
     generate_fig1_architecture(fm, args.out_dir)
     generate_fig2_qualitative_5level(args.exp_dir, args.out_dir)
-    generate_fig3_cross_scale_arena(args.exp_dir, fm, args.out_dir)
-    generate_fig4_lovo_and_forespeed(args.exp_dir, fm, args.out_dir)
-    generate_fig5_risk_coverage(fm, args.out_dir)
-    generate_fig6_realtime_profiling(args.exp_dir, fm, args.out_dir)
+    generate_fig3_lodo_ratios(args.exp_dir, fm, args.out_dir)
+    generate_fig4_fewshot_3panel(args.exp_dir, args.out_dir)
+    generate_fig5_runtime_lollipop(args.exp_dir, fm, args.out_dir)
+    # Unified Online Resource 1 figures (ESM_Fig1..ESM_Fig7)
+    generate_esm_fig1_rig_arena(args.exp_dir, fm, args.out_dir)
     generate_esm_figures(args.exp_dir, fm, args.out_dir)
+    generate_esm_fig3_lovo_ablation(fm, args.out_dir)
+    generate_esm_fig4_risk_coverage(fm, args.out_dir)
 
 
 if __name__ == "__main__":
