@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "device": "cuda",
+    "epochs": 90
+  },
+  "default_wide_10_60": {
+    "fps5_oof": {
+      "all_5fps": {
+        "n_tracks": 44,
+        "raw_mae": 7.004,
+        "raw_med": 2.339,
+        "raw_mape": 8.479,
+        "nrc_mae": 14.867,
+        "nrc_med": 7.995,
+        "nrc_mape": 19.201
+      },
+      "le_75_kmh": {
+        "n_tracks": 27,
+        "raw_mae": 2.282,
+        "raw_med": 1.833,
+        "nrc_mae": 5.737,
+        "nrc_med": 3.069,
+        "nrc_mape": 10.151
+      }
+    },
+    "native_5fold": {
+      "vs13_mae": 1.039,
+      "vs13_mape": 1.682,
+      "fs_mae": 1.331,
+      "ut_mae": 1.369,
+      "brno_mae": 1.095,
+      "rig_mae": 1.113,
+      "wood_mape": 0.562,
+      "gm6_mape": 2.166
+    },
+    "brno_lodo_mae": null
+  },
+  "zero_label_prior_4_60": {
+    "fps5_oof": {
+      "all_5fps": {
+        "n_tracks": 44,
+        "raw_mae": 7.004,
+        "raw_med": 2.339,
+        "raw_mape": 8.479,
+        "nrc_mae": 12.991,
+        "nrc_med": 4.278,
+        "nrc_mape": 16.149
+      },
+      "le_75_kmh": {
+        "n_tracks": 27,
+        "raw_mae": 2.282,
+        "raw_med": 1.833,
+        "nrc_mae": 3.521,
+        "nrc_med": 2.391,
+        "nrc_mape": 6.225
+      }
+    },
+    "native_5fold": {
+      "vs13_mae": 1.041,
+      "vs13_mape": 1.695,
+      "fs_mae": 1.588,
+      "ut_mae": 1.355,
+      "brno_mae": 0.997,
+      "rig_mae": 1.151,
+      "wood_mape": 0.591,
+      "gm6_mape": 2.214
+    },
+    "brno_lodo_mae": 0.936
+  },
+  "cadence_aug_4_60": {
+    "fps5_oof": {
+      "all_5fps": {
+        "n_tracks": 44,
+        "raw_mae": 7.004,
+        "raw_med": 2.339,
+        "raw_mape": 8.479,
+        "nrc_mae": 5.237,
+        "nrc_med": 2.017,
+        "nrc_mape": 6.806
+      },
+      "le_75_kmh": {
+        "n_tracks": 27,
+        "raw_mae": 2.282,
+        "raw_med": 1.833,
+        "nrc_mae": 2.442,
+        "nrc_med": 1.708,
+        "nrc_mape": 4.704
+      }
+    },
+    "native_5fold": {
+      "vs13_mae": 1.031,
+      "vs13_mape": 1.674,
+      "fs_mae": 1.361,
+      "ut_mae": 1.329,
+      "brno_mae": 0.981,
+      "rig_mae": 1.055,
+      "wood_mape": 0.543,
+      "gm6_mape": 2.092
+    },
+    "brno_lodo_mae": 0.907
+  },
+  "elapsed_sec": 464.63
+}

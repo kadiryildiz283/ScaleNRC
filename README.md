@@ -76,22 +76,25 @@ Measuring metric speed from a single fixed camera supports traffic monitoring, f
 
 *Bridge-level cluster-bootstrap 95% CIs across all 7 physical bridges (`paper/metrics/brno_cluster_bootstrap_ci.json`): raw `[0.93, 1.68]` (gated `[0.93, 1.80]`), `ScaleNRC` wide LODO `[0.86, 1.27]` (paired diff vs. raw `[-0.58, -0.05]`), `ScaleNRC` 7-bridge LOLO `[0.79, 1.43]`.*
 
-### 4. Multi-Platform 1080p Runtime & 5 FPS Frame-Skipping Audit
+### 4. Multi-Platform 1080p Runtime, Real RPi 5 MP4 Execution & 4–60 FPS Cadence Fix
 
 | Platform & Protocol | Detector | Threads | FPS | P50 / P95 (ms) | Memory (GB) | Power (W) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Complete Program, Wall Clock (Pure Rust, `tract-onnx`, 26 VS13 clips)** | | | | | | |
-| Ryzen AI 9 HX 370 (sequential single-frame) | YOLO26n / s | 1 | 3.95 / 3.26 | 253.1 / 254.0 — 307.2 / 315.4 | 0.97 / 1.97 | — |
-| Ryzen AI 9 HX 370 (frame-parallel `rayon`) | YOLO26n | 4 / 24 | 16.8 / **35.1** | 52.9 / 79.7 — 28.2 / 30.1 | 1.92 / 2.54 | 15.3 / 15.0 (PPT) |
-| Ryzen AI 9 HX 370 (frame-parallel `rayon`) | YOLO26s | 4 / 24 | 7.9 / 15.51 | 127.5 / 130.1 — 64.5 / 64.9 | 2.10 / 3.14 | 17.0 / 17.1 (PPT) |
-| **Composed Stages, Single Frame (ONNX Runtime; random $640\times 640$ detector + decode + 3D)** | | | | | | |
-| Raspberry Pi 5 ARM64 (ORT FP32 / INT8) | YOLO26n | 4 | **5.33** / 5.09 | 188.2 / 221.7 — 196.2 / 215.3 | **0.14** / 0.15 | **5.65** / 5.64 (PMIC) |
+| **Complete Program, Real 1080p MP4 Wall Clock (real decode, preprocessing, detection, tracking & 3D/ScaleNRC)** | | | | | | |
+| Ryzen AI 9 HX 370 (Pure Rust, sequential) | YOLO26n / s | 1 | 3.95 / 3.26 | 253.1 / 254.0 — 307.2 / 315.4 | 0.97 / 1.97 | — |
+| Ryzen AI 9 HX 370 (Pure Rust, `rayon` parallel) | YOLO26n | 4 / 24 | 16.8 / **35.1** | 52.9 / 79.7 — 28.2 / 30.1 | 1.92 / 2.54 | 15.3 / 15.0 (PPT) |
+| Ryzen AI 9 HX 370 (Pure Rust, `rayon` parallel) | YOLO26s | 4 / 24 | 7.9 / 15.51 | 127.5 / 130.1 — 64.5 / 64.9 | 2.10 / 3.14 | 17.0 / 17.1 (PPT) |
+| **Raspberry Pi 5 ARM64 (ORT real 1080p MP4, 480 fr.)** | **YOLO26n** | **4** | **4.30** | **227.1 / 274.8** | **0.16** | **5.70 (PMIC)** |
+| **Composed Stages, Single Frame (ONNX Runtime; random $640\times 640$ detector + separate decode & 3D)** | | | | | | |
+| Raspberry Pi 5 ARM64 (ORT FP32 / INT8) | YOLO26n | 4 | 5.33 / 5.09 | 188.2 / 221.7 — 196.2 / 215.3 | 0.14 / 0.15 | 5.65 / 5.64 (PMIC) |
 | Raspberry Pi 5 ARM64 (ORT FP32) | YOLO26s | 4 | 1.91 | 522.8 / 569.4 | 0.23 | 6.31 (PMIC) |
 | Ryzen AI 9 HX 370 (ORT CPU) | YOLO26n | 4 / 24 | 28.3 / 33.1 | 34.9 / 38.7 — 29.1 / 35.3 | 0.34 | 15.1 / 15.0 (PPT) |
 | Core Ultra 9 285K (ORT CPU) | YOLO26n | 4 | 28.5 | 34.8 / 45.6 | 1.75 | — |
 | NVIDIA RTX 5090 (CUDA FP32) | YOLO26n / s | GPU | 116.7 / **118.7** | 8.2 / 11.2 — **8.1 / 11.0** | 1.75 / 1.62 | 131 / 122 |
 
-*5.0 FPS frame-skipping audit (`paper/metrics/b3_b4_latency_5fps_audit.json`, 26 stratified `VS13` clips):* Downsampling native `29.97 FPS` streams to `5.0 FPS` leaves raw physics usable (`1.81 → 2.71 km/h` for `YOLO26n`; `1.60 → 2.52 km/h` for `YOLO26s`; 0 tracks rejected), whereas the deployed ONNX `ScaleNRC` checkpoint degrades sharply (`0.92 → 7.89 km/h` / `0.27 → 8.86 km/h`) because `5 FPS` ($\Delta t = 0.20\,\text{s}$) lies outside its `10–60 FPS` training and prior cadence envelope.
+*True end-to-end RPi 5 video profiling (`paper/metrics/rt_bench_rpi5_true_e2e.json`):* Decoding 480 real 1080p frames (304 vehicle detections, FFmpeg C `libswscale` `3.40 ms`, normalization `5.27 ms`, `YOLO26n` `222.1 ms`, downstream `CPE+SGPE+ScaleNRC` `0.68 ms`) sustains **4.30 FPS** at **5.70 W** PMIC (`0.16 GB` RSS), 19% below composed timing (`5.33 FPS`) due to 4-core CPU decode/inference contention.
+
+*5.0 FPS low-cadence breakdown & 4–60 FPS fix (`paper/metrics/b4_cadence_fix.json`, strict 5-fold OOF across 44 real 5.0 FPS VS13 passes spanning 30–101 km/h):* Default `10–60 FPS` `ScaleNRC` collapses at `5.0 FPS` (`14.87 km/h` MAE, MedAE `8.00` vs. `7.00 km/h` raw; `≤75 km/h` `5.74` vs. `2.28` raw). Extending the **label-free identity prior** to `4–60 FPS` (zero 5-FPS labels) nearly halves 5-FPS MedAE (`8.00 → 4.28 km/h`; `≤75 km/h` `5.74 → 3.52`). Adding training-fold `5.0 FPS` tracks under the `4–60 FPS` prior eliminates the breakdown completely and **outperforms raw physics even at 5.0 FPS** (**`5.24 km/h` MAE**, MedAE **`2.02 km/h`**; `≤75 km/h` MedAE `1.71` vs. `1.83` raw) with zero native regression (native `VS13 = 1.03 km/h`, `GM-6 = 2.09%`, `Brno LODO = 0.91 km/h`).
 
 ---
 
@@ -106,7 +109,7 @@ ScaleNRC/
 ├── training/                 # PyTorch ScaleNRC & CPE training, 7-bridge CV, cluster bootstrap, B2 additive LODO
 ├── benchmarks/               # Metric-depth, x86/CUDA, Raspberry Pi 5 ARM64, VLM stress-test & figure/macro scripts
 ├── hardware_rig/             # Level-1 benchtop rail (5–70 mm/s): FreeCAD STEP/STL/3MF, ESP32 firmware & telemetry CSVs
-├── paper/                    # Manuscript PDF (15p), Online Resource 1 (ESM_1.pdf, 10p), figures (Fig1–Fig5) & audit JSONs
+├── paper/                    # Manuscript PDF (11p <= 12p JRTIP limit), Online Resource 1 (ESM_1.pdf, 10p), figures & JSONs
 ├── CITATION.cff              # Machine-readable academic citation metadata
 └── LICENSE                   # AGPL-3.0-or-later
 ```

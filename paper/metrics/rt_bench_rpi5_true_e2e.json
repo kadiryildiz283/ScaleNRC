@@ -1,0 +1,104 @@
+{
+  "platform": "Linux-6.18.50+rpt-rpi-2712-aarch64-with-glibc2.41",
+  "machine": "aarch64",
+  "cpu_count": 4,
+  "ort_version": "1.32.0",
+  "idle_pmic_w": 2.99,
+  "idle_temp_c": 53.2,
+  "yolo26n_native_1080p_e2e": {
+    "n_clips": 2,
+    "total_frames": 480,
+    "detected_frames": 304,
+    "det_output_shape": [
+      1,
+      84,
+      8400
+    ],
+    "target_fps_override": null,
+    "wall_sec": 111.592,
+    "true_e2e_fps": 4.3,
+    "stage_mean_ms": {
+      "decode_and_scale_ffmpeg": 3.4,
+      "tensor_norm_640": 5.27,
+      "detect_yolo26n": 222.14,
+      "downstream_3d_nrc_all": 0.675,
+      "downstream_3d_nrc_active": 0.675,
+      "total_frame": 231.48
+    },
+    "e2e_p50_ms": 227.12,
+    "e2e_p95_ms": 274.77,
+    "e2e_p99_ms": 300.39,
+    "miss_5fps_200ms_pct": 90.8,
+    "miss_4fps_250ms_pct": 17.7,
+    "miss_30fps_33ms_pct": 100.0,
+    "peak_rss_mb": 160.9,
+    "pmic_power_mean_w": 5.7,
+    "pmic_power_max_w": 9.27,
+    "pmic_n_samples": 386,
+    "soc_temp_mean_c": 52.1,
+    "clips": [
+      {
+        "clip": "KiaSportage_33.MP4",
+        "frames": 240,
+        "detections": 166,
+        "raw_median_kmh": 31.43,
+        "nrc_median_kmh": 41.85
+      },
+      {
+        "clip": "Peugeot3008_45.MP4",
+        "frames": 240,
+        "detections": 138,
+        "raw_median_kmh": 39.68,
+        "nrc_median_kmh": 49.1
+      }
+    ]
+  },
+  "yolo26n_5fps_1080p_e2e": {
+    "n_clips": 2,
+    "total_frames": 100,
+    "detected_frames": 50,
+    "det_output_shape": [
+      1,
+      84,
+      8400
+    ],
+    "target_fps_override": 5.0,
+    "wall_sec": 34.695,
+    "true_e2e_fps": 2.88,
+    "stage_mean_ms": {
+      "decode_and_scale_ffmpeg": 7.86,
+      "tensor_norm_640": 5.6,
+      "detect_yolo26n": 327.85,
+      "downstream_3d_nrc_all": 0.746,
+      "downstream_3d_nrc_active": 0.746,
+      "total_frame": 342.06
+    },
+    "e2e_p50_ms": 310.26,
+    "e2e_p95_ms": 611.24,
+    "e2e_p99_ms": 876.69,
+    "miss_5fps_200ms_pct": 89.0,
+    "miss_4fps_250ms_pct": 61.0,
+    "miss_30fps_33ms_pct": 100.0,
+    "peak_rss_mb": 161.0,
+    "pmic_power_mean_w": 5.53,
+    "pmic_power_max_w": 9.03,
+    "pmic_n_samples": 121,
+    "soc_temp_mean_c": 53.2,
+    "clips": [
+      {
+        "clip": "KiaSportage_33.MP4",
+        "frames": 50,
+        "detections": 28,
+        "raw_median_kmh": 28.51,
+        "nrc_median_kmh": 61.69
+      },
+      {
+        "clip": "Peugeot3008_45.MP4",
+        "frames": 50,
+        "detections": 22,
+        "raw_median_kmh": 41.51,
+        "nrc_median_kmh": 69.48
+      }
+    ]
+  }
+}
