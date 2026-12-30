@@ -1,0 +1,11 @@
+{
+  "n_clips": 26,
+  "fps": 4.0,
+  "dt_sec": 0.25,
+  "detector": "YOLO26s (pure-Rust tract-onnx)",
+  "rejected": 2,
+  "raw_mae_kmh": 5.98,
+  "raw_med_kmh": 1.97,
+  "deployed_10_60_nrc_mae_kmh": 9.99,
+  "deployed_10_60_nrc_med_kmh": 5.72
+}

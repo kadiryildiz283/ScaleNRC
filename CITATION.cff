@@ -1,18 +1,19 @@
 cff-version: 1.2.0
 message: "If you use ScaleNRC, the pure-Rust 3D kinematics engine, or the benchtop metrology rig in academic or industrial work, please cite the following manuscript."
-title: "ScaleNRC: Multiplicative Residual Calibration for Real-Time Monocular 3D Speed Estimation"
+title: "ScaleNRC: Multiplicative Residual Calibration for Real-Time Monocular 3D Speed Estimation Across Velocity Scales and Edge Platforms"
 type: software
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/kadiryildiz283/ScaleNRC"
 version: 1.0.0
-date-released: "2026-12-20"
+date-released: "2026-12-31"
 keywords:
-  - monocular-3d-speed-estimation
-  - scale-invariant-residual-calibration
-  - real-time-image-processing
-  - contact-point-geometry
+  - monocular-speed-estimation
+  - residual-calibration
+  - real-time-computer-vision
+  - edge-computing
+  - cross-domain-transfer
   - selective-prediction
-  - rust-embedded-vision
+  - embedded-systems
 authors:
   - family-names: "Yıldız"
     given-names: "Kadir"
@@ -24,7 +25,7 @@ authors:
     affiliation: "Burdur Mehmet Akif Ersoy University, Department of Computer Technologies and Information Systems"
 preferred-citation:
   type: article
-  title: "ScaleNRC: Multiplicative Residual Calibration for Real-Time Monocular 3D Speed Estimation"
+  title: "ScaleNRC: Multiplicative Residual Calibration for Real-Time Monocular 3D Speed Estimation Across Velocity Scales and Edge Platforms"
   authors:
     - family-names: "Yıldız"
       given-names: "Kadir"
@@ -32,6 +33,8 @@ preferred-citation:
     - family-names: "Okatan"
       given-names: "Ersan"
       orcid: "https://orcid.org/0000-0001-6511-3450"
-  journal: "Journal of Real-Time Image Processing"
+  journal: "Electronics"
+  publisher:
+    name: "MDPI"
   year: 2026
-  notes: "Submitted manuscript. DOI and volume/issue metadata will be updated upon publication."
+  notes: "Manuscript prepared for submission to Electronics (MDPI). DOI and volume/issue metadata will be updated upon publication."
